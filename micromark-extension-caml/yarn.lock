@@ -1150,18 +1150,6 @@
   resolved "https://registry.yarnpkg.com/@types/json-schema/-/json-schema-7.0.11.tgz#d421b6c527a3037f7c84433fd2c4229e016863d3"
   integrity sha512-wOuvG1SN4Us4rez+tylwwwCV1psiNVOkJeM3AUWUNWg/jDQY2+HE/444y5gc+jBmRqASOm2Oeh5c1axHobwRKQ==
 
-"@types/lodash-es@^4.17.6":
-  version "4.17.6"
-  resolved "https://registry.yarnpkg.com/@types/lodash-es/-/lodash-es-4.17.6.tgz#c2ed4c8320ffa6f11b43eb89e9eaeec65966a0a0"
-  integrity sha512-R+zTeVUKDdfoRxpAryaQNRKk3105Rrgx2CFRClIgRGaqDTdjsm8h6IYA8ir584W3ePzkZfst5xIgDwYrlh9HLg==
-  dependencies:
-    "@types/lodash" "*"
-
-"@types/lodash@*":
-  version "4.14.186"
-  resolved "https://registry.yarnpkg.com/@types/lodash/-/lodash-4.14.186.tgz#862e5514dd7bd66ada6c70ee5fce844b06c8ee97"
-  integrity sha512-eHcVlLXP0c2FlMPm56ITode2AgLMSa6aJ05JTTbYbI+7EMkCEE5qk2E41d5g2lCVTqRe0GnnRFurmlCsDODrPw==
-
 "@types/minimatch@*":
   version "5.1.2"
   resolved "https://registry.yarnpkg.com/@types/minimatch/-/minimatch-5.1.2.tgz#07508b45797cb81ec3f273011b054cd0755eddca"
@@ -1539,10 +1527,10 @@ camelcase@^6.0.0:
   resolved "https://registry.yarnpkg.com/camelcase/-/camelcase-6.3.0.tgz#5685b95eb209ac9c0c177467778c9c84df58ba9a"
   integrity sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==
 
-caml-mkdn@0.0.5:
-  version "0.0.5"
-  resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.5.tgz#c278ea554d6514164e80edf9a3b0a793fd02bcee"
-  integrity sha512-on5PCV65Lvwy9jWjf4PXVvwEzBQQujE/S0YZlc2XH18Tc3jbmLk9iiccRmpbL8jd660Z7uxXWixdZGtAMIgaLw==
+caml-mkdn@^0.0.7:
+  version "0.0.7"
+  resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.7.tgz#705ccc1cab7d8d34716840e395cafcf6168ed8a2"
+  integrity sha512-wzZAAhoUhbHwPZklzQnrW3caW+4iphCBBtjizkOzr6mU+x3Z+wGK6MgrhRNqN9tvWdTnAzxSpVW2Hpp/2ESWTw==
   dependencies:
     escape-mkdn "^0.0.3"
 

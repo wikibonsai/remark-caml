@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 
-import { merge } from 'lodash-es';
-
 import * as Uni from 'unist';
 import { Processor, unified } from 'unified';
 import remarkParse from 'remark-parse';
@@ -22,6 +20,22 @@ import { camlCases } from 'caml-spec';
 import { mdastCases } from '../../mdast-util-caml/test/cases';
 
 
+function deepMerge(target: any, ...sources: any[]): any {
+  const result = { ...target };
+  for (const source of sources) {
+    if (!source) continue;
+    for (const key of Object.keys(source)) {
+      if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])
+          && target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])) {
+        result[key] = deepMerge(target[key], source[key]);
+      } else {
+        result[key] = source[key];
+      }
+    }
+  }
+  return result;
+}
+
 // setup
 
 let mockOpts: Partial<CamlOptions>;
@@ -34,7 +48,7 @@ function runMkdnToMdast(contextMsg: string, tests: TestCaseMdast[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = merge(test.opts, mockOpts);
+        const opts: Partial<CamlOptions> = deepMerge(test.opts, mockOpts);
         const mkdn: string = test.mkdn;
         const expdNode: Partial<AttrBoxNode> = test.node as AttrBoxNode;
         // setup / go
@@ -82,7 +96,7 @@ function runMkdnToHtml(contextMsg: string, tests: CamlTestCase[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = merge(test.opts, mockOpts);
+        const opts: Partial<CamlOptions> = deepMerge(test.opts, mockOpts);
         const mkdn: string = test.mkdn;
         const expdHtml: string = remarkifyHtml(test.html);
         // setup
@@ -114,7 +128,7 @@ function runMdastToMkdn(contextMsg: string, tests: TestCaseMdast[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = merge(test.opts, mockOpts);
+        const opts: Partial<CamlOptions> = deepMerge(test.opts, mockOpts);
         const node: Partial<AttrBoxNode> = test.node as AttrBoxNode;
         const expdMkdn: string = test.mkdn;
         // setup

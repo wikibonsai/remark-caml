@@ -13,11 +13,11 @@ import type {
   AttrValNode,
 } from '../util/types';
 
-import { merge } from 'lodash-es';
 import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
 import * as wikirefs from 'wikirefs';
 
+import { deepMerge } from '../util/merge';
 
 // required options
 interface ReqOpts {
@@ -47,7 +47,7 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
       doctype: 'doctype__',
     },
   };
-  const fullOpts: ReqOpts = merge(defaults, opts);
+  const fullOpts: ReqOpts = deepMerge(defaults, opts);
 
   // todo: should i be making node assertions...?
   //       https://github.com/syntax-tree/unist-util-is#isnode-test-index-parent-context

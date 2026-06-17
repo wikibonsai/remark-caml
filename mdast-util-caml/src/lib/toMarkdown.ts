@@ -1,4 +1,3 @@
-import { merge } from 'lodash-es';
 import type { CamlValData } from 'caml-mkdn';
 import * as Uni from 'unist';
 import type {
@@ -15,7 +14,7 @@ import type {
 import { WikiAttrData } from 'micromark-extension-caml';
 
 import type { AttrBoxNode } from '../util/types';
-
+import { deepMerge } from '../util/merge';
 
 // required options
 interface ReqOpts {
@@ -37,7 +36,7 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
       } as OptToMarkdown,
     },
   };
-  const fullOpts: ReqOpts = merge(defaults, opts);
+  const fullOpts: ReqOpts = deepMerge(defaults, opts);
   // 'defaults' ensure 'fullOpts.attrs' will be populated above
   const format: string = fullOpts.attrs.toMarkdown.format;
   const listKind: string = fullOpts.attrs.toMarkdown.listKind;
