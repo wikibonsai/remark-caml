@@ -6,13 +6,13 @@ import type {
 } from '../src/util/types';
 
 import assert from 'node:assert/strict';
-import { merge } from 'lodash-es';
 import * as Uni from 'unist';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { syntaxCaml } from 'micromark-extension-caml';
 import { visitNodeType } from './util/patch-visit-util';
 import { initAttrBox, fromMarkdownCaml, toMarkdownCaml } from '../src';
+import { deepMerge } from '../src/util/merge';
 import { mdastBuilderCases, mdastCases } from './cases';
 
 
@@ -28,7 +28,7 @@ function runFromMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = merge(test.opts, mockOpts);
+        const opts: Partial<CamlOptions> = deepMerge(test.opts, mockOpts);
         const mkdn: string = test.mkdn;
         const expdNode: Partial<AttrBoxDataNode> = test.node as AttrBoxDataNode;
         // setup / go
@@ -61,7 +61,7 @@ function runToMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = merge(test.opts, mockOpts);
+        const opts: Partial<CamlOptions> = deepMerge(test.opts, mockOpts);
         const node: Partial<AttrBoxDataNode> = test.node as AttrBoxDataNode;
         const expdMkdn: string = test.mkdn;
         // setup
@@ -94,7 +94,7 @@ function runInitAttrBox(contextMsg: string, tests: TestCaseMdastBuilder[]): void
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: any = merge(mockOpts, test.opts);
+        const opts: any = deepMerge(mockOpts, test.opts);
         const inNodes: AttrBoxDataNode[] = test.inNodes as AttrBoxDataNode[];
         const expdOutNode: AttrBoxNode = test.outNode as AttrBoxNode;
         // setup
