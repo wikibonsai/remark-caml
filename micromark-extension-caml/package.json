@@ -1,7 +1,7 @@
 {
   "name": "micromark-extension-caml",
   "private": false,
-  "version": "0.0.7-mm",
+  "version": "0.0.8-mm",
   "description": "Micromark syntax extension for caml (semantic) attributes.",
   "license": "GPL-3.0",
   "author": {
