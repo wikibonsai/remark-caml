@@ -322,13 +322,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       if (hasValue && (markdownLineEnding(code) || (code === codes.eof))) {
         return done(code);
       }
-      // multi-line string indicator after comma
-      if (code === codes.greaterThan || code === codes.verticalBar) {
-        if (!inListComma) { return nok(code); }
-        isMultiLineStr = true;
-        effects.enter(CamlToken.camlValTxt);
-        return consumeMultiLineIndicator(code);
-      }
+      // multi-line indicators in comma lists are treated as literal values
       if ((code !== null) && RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         if (!inListComma) { return nok(code); }
         effects.enter(CamlToken.camlValTxt);

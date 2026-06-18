@@ -36,7 +36,7 @@ export function fromMarkdownCaml(this: any, opts?: Partial<CamlOptions>) {
       },
     };
     // is accessible via 'this.stack' (see below)
-    this.enter(attrBoxDataNode as AttrBoxDataNode as unknown as Node, token);
+    this.enter(attrBoxDataNode as AttrBoxDataNode as unknown as Node, token as any);
     // current key
     const curKey: string | undefined = this.getData('curKey');
     if (curKey === undefined) { this.setData('curKey', ''); }
@@ -63,7 +63,7 @@ export function fromMarkdownCaml(this: any, opts?: Partial<CamlOptions>) {
 
   // note: leaving this here to close the token
   function exitAttrBox (this: CompileContext, token: Token) {
-    this.exit(token) as Node as unknown as AttrBoxDataNode;
+    this.exit(token as any) as Node as unknown as AttrBoxDataNode;
     return;
   }
 
