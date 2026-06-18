@@ -1515,11 +1515,6 @@ camelcase@^6.0.0:
   resolved "https://registry.yarnpkg.com/camelcase/-/camelcase-6.3.0.tgz#5685b95eb209ac9c0c177467778c9c84df58ba9a"
   integrity sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==
 
-caml-mkdn@^0.0.2:
-  version "0.0.2"
-  resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.2.tgz#4bdd7d4c2625e8d62fe05ff200ed3a8f9aa45965"
-  integrity sha512-xe7ogLRSj209b1rP5bTsk4pLxgDQAkl/uqugo/48RVVjKN7aNlhVpXM60fCoaIsud29tbiJvI3GT6pC02wqRFA==
-
 caml-mkdn@^0.0.7:
   version "0.0.7"
   resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.7.tgz#705ccc1cab7d8d34716840e395cafcf6168ed8a2"
@@ -2526,13 +2521,12 @@ micromark-core-commonmark@^1.0.1:
     micromark-util-types "^1.0.1"
     uvu "^0.5.0"
 
-micromark-extension-caml@^0.0.6-mm:
-  version "0.0.6-mm"
-  resolved "https://registry.yarnpkg.com/micromark-extension-caml/-/micromark-extension-caml-0.0.6-mm.tgz#e22d0a39bb52563b59d810a9124e14734a0826a4"
-  integrity sha512-gNRClwhBRp8dXhOZX5tTaZi9TZ+JFObtyZYQ97gA0bxyxbgTA3nG0NRYzNM7qDnYJB+SQ7YyoLCQnjaJTA/MVw==
+micromark-extension-caml@^0.0.8-mm:
+  version "0.0.8-mm"
+  resolved "https://registry.yarnpkg.com/micromark-extension-caml/-/micromark-extension-caml-0.0.8-mm.tgz#9f0ebcb06e625351ffb6379ad965d354debe83e2"
+  integrity sha512-3nymuRSYa53c+YUzIoRqM8NHZizkvAqyD4cRwmFCd2TtYXHPhdxMt7cOmal4YGZPE4RhEcrU3eE8jHLjTNZOsg==
   dependencies:
-    caml-mkdn "^0.0.2"
-    lodash-es "^4.17.21"
+    caml-mkdn "^0.0.7"
     micromark-factory-space "^1.0.0"
     micromark-util-character "^1.1.0"
     micromark-util-chunked "^1.0.0"
