@@ -65,21 +65,21 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     while (++index < events.length) {
       // convert wikiattr token types to caml-friendly token types
       if (events[index][1].type.indexOf('caml') === 0) {
-        switch (events[index][1].type) {
+        switch (events[index][1].type as string) {
         // caml primitives
         case CamlToken.camlAttr:
           if (events[index][0] === 'enter') {
-            events[index][1].type = 'attrBox';
+            (events[index][1] as any).type = 'attrBox';
           }
           if (events[index][0] === 'exit') {
-            events[index][1].type = 'attrBox';
+            (events[index][1] as any).type = 'attrBox';
           }
           break;
         case CamlToken.camlKeyTxt:
-          events[index][1].type = 'attrKey';
+          (events[index][1] as any).type = 'attrKey';
           break;
         case CamlToken.camlValTxt:
-          events[index][1].type = 'attrVal';
+          (events[index][1] as any).type = 'attrVal';
           break;
         default: { break; }
         }
@@ -116,6 +116,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     // escape comma-separation when in double or single quotes
     let inDoubleQuote: boolean = false;
     let inSingleQuote: boolean = false;
+    // typed wikilink detection: track consecutive closing brackets
+    let closeBracketCount: number = 0;
     // multi-line string state
     let isMultiLineStr: boolean = false;
 
@@ -136,15 +138,15 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       if (!lineFirstChar) {
         return nok(code);
       }
-      effects.enter(CamlToken.camlAttr);
+      effects.enter(CamlToken.camlAttr as any);
       // w/ prefix
       if (code === codes.colon) {
-        effects.enter(CamlToken.camlKeyPrfxMarker);
+        effects.enter(CamlToken.camlKeyPrfxMarker as any);
         return consumeKeyPrefixMarker(code);
       }
       // w/out prefix
       if ((code !== null) && RGX.VALID_CHARS.KEY.test(String.fromCharCode(code))) {
-        effects.enter(CamlToken.camlKeyTxt);
+        effects.enter(CamlToken.camlKeyTxt as any);
         return consumeKeyTxt(code);
       }
       // invalid
@@ -154,8 +156,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     function consumeKeyPrefixMarker (code: Code): State | void {
       // end
       if (cursorKeyPrefixMarker === keyPrefixMarker.length) {
-        effects.exit(CamlToken.camlKeyPrfxMarker);
-        effects.enter(CamlToken.camlKeyTxt);
+        effects.exit(CamlToken.camlKeyPrfxMarker as any);
+        effects.enter(CamlToken.camlKeyTxt as any);
         return consumeKeyTxt(code);
       }
       // invalid
@@ -172,8 +174,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // end
       if (code === keyMarker.charCodeAt(cursorKeyMarker)) {
         if (!hasKey) return nok(code);
-        effects.exit(CamlToken.camlKeyTxt);
-        effects.enter(CamlToken.camlKeyMarker);
+        effects.exit(CamlToken.camlKeyTxt as any);
+        effects.enter(CamlToken.camlKeyMarker as any);
         return consumeKeyMarker(code);
       }
       // invalid
@@ -194,7 +196,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     function consumeKeyMarker (code: Code): State | void {
       // end
       if (cursorKeyMarker === keyMarker.length) {
-        effects.exit(CamlToken.camlKeyMarker);
+        effects.exit(CamlToken.camlKeyMarker as any);
         return forkKind(code);
       }
       // invalid
@@ -234,13 +236,13 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       if (code === codes.greaterThan || code === codes.verticalBar) {
         isListComma = true;
         isMultiLineStr = true;
-        effects.enter(CamlToken.camlValTxt);
+        effects.enter(CamlToken.camlValTxt as any);
         return consumeMultiLineIndicator(code);
       }
       // single / first comma
       if ((code !== null) && RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         isListComma = true;
-        effects.enter(CamlToken.camlValTxt);
+        effects.enter(CamlToken.camlValTxt as any);
         return consumeValue(code);
       }
       return nok(code);
@@ -262,7 +264,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // invalid
       if (!markdownBullet(code)) { return nok(code); }
       // end
-      effects.enter(CamlToken.camlListBullet);
+      effects.enter(CamlToken.camlListBullet as any);
       return consumeListBullet(code);
     }
 
@@ -270,16 +272,16 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       const bulletAndSpace: number = 2;
       // end
       if (cursorListBulletMarker === bulletAndSpace) {
-        effects.exit(CamlToken.camlListBullet);
+        effects.exit(CamlToken.camlListBullet as any);
         consumedBulletWhiteSpace = false;
         cursorListBulletMarker = 0;
         // check for multi-line string indicator after bullet
         if (code === codes.greaterThan || code === codes.verticalBar) {
           isMultiLineStr = true;
-          effects.enter(CamlToken.camlValTxt);
+          effects.enter(CamlToken.camlValTxt as any);
           return consumeMultiLineIndicator(code);
         }
-        effects.enter(CamlToken.camlValTxt);
+        effects.enter(CamlToken.camlValTxt as any);
         return consumeValue(code);
       }
       // invalid
@@ -293,7 +295,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       }
       // bullet: -*+
       if (markdownBullet(code)) {
-        effects.enter(CamlToken.camlListBullet);
+        effects.enter(CamlToken.camlListBullet as any);
         effects.consume(code);
         cursorListBulletMarker++;
       }
@@ -313,9 +315,9 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       }
       if (code === codes.comma) {
         inListComma = true;
-        effects.enter(CamlToken.camlListComma);
+        effects.enter(CamlToken.camlListComma as any);
         effects.consume(code);
-        effects.exit(CamlToken.camlListComma);
+        effects.exit(CamlToken.camlListComma as any);
         return consumeListComma;
       }
       // end
@@ -325,7 +327,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // multi-line indicators in comma lists are treated as literal values
       if ((code !== null) && RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         if (!inListComma) { return nok(code); }
-        effects.enter(CamlToken.camlValTxt);
+        effects.enter(CamlToken.camlValTxt as any);
         return consumeValue(code);
       }
       return nok(code);
@@ -337,7 +339,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         || markdownLineEnding(code)
       ) {
         if (!hasValue) { return nok(code); }
-        effects.exit(CamlToken.camlValTxt);
+        closeBracketCount = 0;
+        effects.exit(CamlToken.camlValTxt as any);
         // fork or end
         // list-comma-separated
         if (isListComma) {
@@ -351,6 +354,21 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // invalid
       if ((code === null) || !RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         return nok(code);
+      }
+      // reject typed wikilinks: content after ']]' means this is a
+      // typed wikilink (e.g. ':linktype::[[target]].'), not a wikiattr
+      if (closeBracketCount >= 2
+        && code !== codes.rightSquareBracket
+        && code !== codes.comma
+        && !markdownSpace(code)
+      ) {
+        return nok(code);
+      }
+      // track consecutive closing brackets
+      if (code === codes.rightSquareBracket) {
+        closeBracketCount++;
+      } else {
+        closeBracketCount = 0;
       }
       // continue
       if (!markdownLineEndingOrSpace(code)) {
@@ -423,7 +441,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     }
 
     function consumeMultiLineDone (code: Code): State | void {
-      effects.exit(CamlToken.camlValTxt);
+      effects.exit(CamlToken.camlValTxt as any);
       isMultiLineStr = false;
       return done(code);
     }
@@ -432,7 +450,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     function done (code: Code): State | void {
       if (!markdownLineEnding(code) && (code !== codes.eof)) { return nok(code); }
       if (!hasKey || !hasValue) { return nok(code); }
-      effects.exit(CamlToken.camlAttr);
+      effects.exit(CamlToken.camlAttr as any);
       return ok(code);
     }
   }
@@ -500,9 +518,9 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
 
     function start (code: Code): State | void {
       if (!markdownLineEnding(code)) { return nok(code); }
-      effects.enter(CamlToken.listLineEnding);
+      effects.enter(CamlToken.listLineEnding as any);
       effects.consume(code);
-      effects.exit(CamlToken.listLineEnding);
+      effects.exit(CamlToken.listLineEnding as any);
       return prefix;
     }
 

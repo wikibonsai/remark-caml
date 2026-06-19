@@ -37,7 +37,7 @@ function runFromMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
           mdastExtensions: [
             fromMarkdownCaml(opts),
           ],
-        });
+        } as any);
         // assert
         let visited: boolean = false;
         visitNodeType(actlAst, expdNode.type as string, (actlNode: any) => {

@@ -46,7 +46,7 @@ function run(contextMsg: string, tests: CamlTestCase[]): void {
         const actlHTML: string = micromark(mkdn, {
           extensions: [syntaxCaml()],
           htmlExtensions: [htmlCaml(mockOpts)],
-        });
+        } as any);
         assert.strictEqual(actlHTML.replace(/\n/g, ''), expdHTML.replace(/\n/g, ''));
       });
     }

@@ -1529,10 +1529,10 @@ caml-mkdn@^0.0.7:
   dependencies:
     escape-mkdn "^0.0.3"
 
-caml-spec@^0.0.3:
-  version "0.0.3"
-  resolved "https://registry.yarnpkg.com/caml-spec/-/caml-spec-0.0.3.tgz#207e4e4c90caced586660838e4192fc7659299a6"
-  integrity sha512-L5mtGJZqWIYEgjbbJxmMgPO0qHvXM5BnMbKzL2z4Izb7xOEoa4A+5qMVL7GA0jarlMmG0dK8btmb3JY8XMqNBw==
+caml-spec@^0.0.4-spec:
+  version "0.0.4-spec"
+  resolved "https://registry.yarnpkg.com/caml-spec/-/caml-spec-0.0.4-spec.tgz#1e1de1a3625230d3a0c264630924cf24e3a60cbc"
+  integrity sha512-ZUn4JGv7uRVGokvGmFiT3S0pRQn9z4e5e9HyViLJz73zi8T3GQhfkDt6QZHoYkeTL7cu6CBetvi1idGc6tcD+Q==
 
 caniuse-lite@^1.0.30001317, caniuse-lite@^1.0.30001328, caniuse-lite@^1.0.30001400:
   version "1.0.30001425"

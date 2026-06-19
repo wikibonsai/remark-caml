@@ -20,46 +20,39 @@ export const singleNode: AttrBoxNode = {
   },
   children: [
     {
-      type: 'attrbox-title',
-      data: {
-        hName: 'span',
-        hProperties: {
-          className: ['attrbox-title'],
-        },
-      },
-      children: [{
-        type: 'text',
-        value: 'Attributes',
-      }],
-    },
-    {
       type: 'attrbox-list',
       children: [
         {
-          type: 'attr-key',
-          data: { hName: 'dt' },
-          children: [{
-            type: 'text',
-            value: 'attrtype',
-          }],
-        },
-        {
-          type: 'attr-val',
-          data: { hName: 'dd' },
+          type: 'attr-group',
+          data: { hName: 'div', hProperties: { className: ['attr-item'] } },
           children: [
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype'],
-                },
-              },
+              type: 'attr-key',
+              data: { hName: 'dt' },
               children: [{
                 type: 'text',
-                value: 'string',
+                value: 'attrtype',
               }],
-            }
+            },
+            {
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string',
+                  }],
+                }
+              ],
+            },
           ],
         },
       ],
@@ -97,85 +90,78 @@ export const listNodes: AttrBoxNode = {
   },
   children: [
     {
-      type: 'attrbox-title',
-      data: {
-        hName: 'span',
-        hProperties: {
-          className: ['attrbox-title'],
-        },
-      },
-      children: [{
-        type: 'text',
-        value: 'Attributes',
-      }],
-    },
-    {
       type: 'attrbox-list',
       data: { hName: 'dl' },
       children: [
         {
-          type: 'attr-key',
-          data: { hName: 'dt' },
-          children: [{
-            type: 'text',
-            value: 'attrtype',
-          }],
-        },
-        {
-          type: 'attr-val',
-          data: { hName: 'dd' },
+          type: 'attr-group',
+          data: { hName: 'div', hProperties: { className: ['attr-item'] } },
           children: [
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype'],
-                },
-              },
+              type: 'attr-key',
+              data: { hName: 'dt' },
               children: [{
                 type: 'text',
-                value: 'string-a',
+                value: 'attrtype',
               }],
-            }
-          ],
-        },
-        {
-          type: 'attr-val',
-          data: { hName: 'dd' },
-          children: [
+            },
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype'],
-                },
-              },
-              children: [{
-                type: 'text',
-                value: 'string-b',
-              }],
-            }
-          ],
-        },
-        {
-          type: 'attr-val',
-          data: { hName: 'dd' },
-          children: [
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string-a',
+                  }],
+                }
+              ],
+            },
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype'],
-                },
-              },
-              children: [{
-                type: 'text',
-                value: 'string-c',
-              }],
-            }
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string-b',
+                  }],
+                }
+              ],
+            },
+            {
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string-c',
+                  }],
+                }
+              ],
+            },
           ],
         },
       ],
@@ -214,93 +200,92 @@ export const mergedNodes: AttrBoxNode = {
   },
   children: [
     {
-      type: 'attrbox-title',
-      data: {
-        hName: 'span',
-        hProperties: {
-          className: ['attrbox-title'],
-        },
-      },
-      children: [{
-        type: 'text',
-        value: 'Attributes',
-      }],
-    },
-    {
       type: 'attrbox-list',
       data: { hName: 'dl' },
       children: [
         {
-          type: 'attr-key',
-          data: { hName: 'dt' },
-          children: [{
-            type: 'text',
-            value: 'attrtype-1',
-          }],
-        },
-        {
-          type: 'attr-val',
-          data: { hName: 'dd' },
+          type: 'attr-group',
+          data: { hName: 'div', hProperties: { className: ['attr-item'] } },
           children: [
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype-1'],
-                },
-              },
+              type: 'attr-key',
+              data: { hName: 'dt' },
               children: [{
                 type: 'text',
-                value: 'string-a',
+                value: 'attrtype-1',
               }],
-            }
+            },
+            {
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype-1'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string-a',
+                  }],
+                }
+              ],
+            },
+            {
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype-1'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string-b',
+                  }],
+                }
+              ],
+            },
           ],
         },
         {
-          type: 'attr-val',
-          data: { hName: 'dd' },
+          type: 'attr-group',
+          data: { hName: 'div', hProperties: { className: ['attr-item'] } },
           children: [
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype-1'],
-                },
-              },
+              type: 'attr-key',
+              data: { hName: 'dt' },
               children: [{
                 type: 'text',
-                value: 'string-b',
+                value: 'attrtype-2',
               }],
-            }
-          ],
-        },
-        {
-          type: 'attr-key',
-          data: { hName: 'dt' },
-          children: [{
-            type: 'text',
-            value: 'attrtype-2',
-          }],
-        },
-        {
-          type: 'attr-val',
-          data: { hName: 'dd' },
-          children: [
+            },
             {
-              type: 'string',
-              data: {
-                hName: 'span',
-                hProperties: {
-                  className: ['attr', 'string', 'attrtype-2'],
-                },
-              },
-              children: [{
-                type: 'text',
-                value: 'string-c',
-              }],
-            }
+              type: 'attr-val',
+              data: { hName: 'dd' },
+              children: [
+                {
+                  type: 'string',
+                  data: {
+                    hName: 'span',
+                    hProperties: {
+                      className: ['attr', 'string', 'attrtype-2'],
+                    },
+                  },
+                  children: [{
+                    type: 'text',
+                    value: 'string-c',
+                  }],
+                }
+              ],
+            },
           ],
         },
       ],

@@ -46,44 +46,44 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
 
   function enterAttrBox (this: CompileContext): void {
     // attrs
-    let stack = this.getData('attrStack') as unknown as AttrData[];
-    if (!stack) this.setData('attrStack', (stack = []));
+    let stack = this.getData('attrStack' as any) as unknown as AttrData[];
+    if (!stack) this.setData('attrStack' as any, (stack = []));
     stack.push({} as AttrData);
     // current key
-    const curKey: string = this.getData('curKey') as unknown as string;
-    if (!curKey) this.setData('curKey', '');
+    const curKey: string = this.getData('curKey' as any) as unknown as string;
+    if (!curKey) this.setData('curKey' as any, '');
   }
 
   function exitAttrKey (this: CompileContext, token: Token): void {
     const key: string = this.sliceSerialize(token).trim();
-    const stack: AttrData[] = this.getData('attrStack') as unknown as AttrData[];
+    const stack: AttrData[] = this.getData('attrStack' as any) as unknown as AttrData[];
     const current: AttrData = top(stack);
     if (!Object.keys(current).includes(key)) {
       current[key] = [] as AttrDataPrimitive[];
     }
-    this.setData('curKey', key);
+    this.setData('curKey' as any, key);
   }
 
   function exitAttrVal (this: CompileContext, token: Token): void {
     const value: string = this.sliceSerialize(token);
-    const stack: AttrData[] = this.getData('attrStack') as unknown as AttrData[];
+    const stack: AttrData[] = this.getData('attrStack' as any) as unknown as AttrData[];
     const current: AttrData = top(stack);
     const resolvedVal: CamlValData = resolve(value);
-    const curKey: string = this.getData('curKey') as unknown as string;
+    const curKey: string = this.getData('curKey' as any) as unknown as string;
     current[curKey].push(resolvedVal);
   }
 
   function exitAttrBox (this: CompileContext): void {
-    const attrs: AttrData | undefined = (this.getData('attrStack') as unknown as AttrData[]).pop();
+    const attrs: AttrData | undefined = (this.getData('attrStack' as any) as unknown as AttrData[]).pop();
     assert((attrs !== undefined), 'in exitAttrBox(): problem with \'attrs\'');
     if (!attrs || !attrsOpts.render) return;
     // render attrbox html
     const keys = Object.keys(attrs);
     if (keys.length === 0) return;
     this.raw('<aside class="' + cssNames.attrbox + '">\n');
-    this.raw('<span class="' + cssNames.attrboxTitle + '">' + attrsOpts.title + '</span>\n');
     this.raw('<dl>\n');
     for (const key of keys) {
+      this.raw('<div class="attr-item">\n');
       this.raw('<dt>' + key + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
@@ -100,6 +100,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
           + keySlug
           + '">' + htmlText + '</span></dd>\n');
       }
+      this.raw('</div>\n');
     }
     this.raw('</dl>\n</aside>\n');
   }

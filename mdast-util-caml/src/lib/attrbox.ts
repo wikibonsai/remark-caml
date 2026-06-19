@@ -99,26 +99,12 @@ export function buildAttrBox(
       },
     },
   };
-  const attrboxTitle: AttrBoxTitleNode = {
-    type: 'attrbox-title',
-    children: [{
-      type: 'text',
-      value: fullOpts.attrs.title,
-    }],
-    data: {
-      hName: 'span',
-      hProperties: {
-        className: [ fullOpts.cssNames.attrboxTitle ]
-      },
-    }
-  };
   const attrBoxListNode: AttrBoxListNode = {
     type: 'attrbox-list',
     children: [] as (AttrKeyNode | AttrValNode)[],
     data: { hName: 'dl' },
   };
   // construct
-  attrbox.children.push(attrboxTitle);
   attrbox.children.push(attrBoxListNode);
   // if we have attr items, process them
   if (Object.keys(attrData).length > 0) {
@@ -126,14 +112,21 @@ export function buildAttrBox(
     attrbox.data.items = { ...attrData };
     // build item hProperties from item data
     for (const [attrtype, items] of Object.entries(attrData)) {
-      addAttrKey(attrbox, attrtype, fullOpts);
+      // create a group node (<div>) to wrap each key + its values
+      const groupNode: any = {
+        type: 'attr-group',
+        children: [] as (AttrKeyNode | AttrValNode)[],
+        data: { hName: 'div', hProperties: { className: ['attr-item'] } },
+      };
+      attrBoxListNode.children.push(groupNode);
+      addAttrKey(groupNode, attrtype, fullOpts);
       for (const item of items as unknown as any) {
         if (item.type === 'wiki' && item.filename !== undefined) {
           // wikirefs-enriched wiki value (has filename, htmlHref, etc.)
-          addWikiAttrVal(attrbox, attrtype, item, fullOpts);
+          addWikiAttrVal(groupNode, attrtype, item, fullOpts);
         } else {
           // primitive values and plain wiki values (from caml-mkdn resolve)
-          addAttrVal(attrbox, attrtype, item, fullOpts);
+          addAttrVal(groupNode, attrtype, item, fullOpts);
         }
       }
     }
@@ -143,7 +136,7 @@ export function buildAttrBox(
 }
 
 export function addAttrKey(
-  attrbox: AttrBoxNode,
+  parent: AttrBoxNode | any,
   key: string | undefined,
   fullOpts: ReqOpts,
 ): void {
@@ -156,12 +149,12 @@ export function addAttrKey(
     }],
     data: { hName: 'dt' },
   };
-  // add to attrbox-list
-  attrbox.children[1].children.push(keyNode);
+  // add to parent (attr-group div or attrbox-list)
+  parent.children.push(keyNode);
 }
 
 export function addAttrVal(
-  attrbox: AttrBoxNode,
+  parent: AttrBoxNode | any,
   key: string | undefined,
   val: AttrDataPrimitive,
   fullOpts: ReqOpts,
@@ -211,15 +204,15 @@ export function addAttrVal(
     ],
     data: { hName: 'dd' },
   };
-  // add to attrbox-list
-  attrbox.children[1].children.push(valNode);
+  // add to parent (attr-group div or attrbox-list)
+  parent.children.push(valNode);
 }
 
 // todo: link to mdast-util-wikirefs instance
 // this interface is to help cut down on interdependencies between caml + wikirefs
 
 export function addWikiAttrVal(
-  attrbox: AttrBoxNode,
+  parent: AttrBoxNode | any,
   attrtype: string | undefined,
   wikiVal: any, // wikiVal: WikiAttrData,
   fullOpts: any, // fullOpts: DefaultsWikiRefs & DefaultsWikiAttrs,
@@ -286,6 +279,6 @@ export function addWikiAttrVal(
   }
   // add wikiattr to attr-val
   valNode.children.push(wikiNode);
-  // add to attrbox-list
-  attrbox.children[1].children.push(valNode);
+  // add to parent (attr-group div or attrbox-list)
+  parent.children.push(valNode);
 }
