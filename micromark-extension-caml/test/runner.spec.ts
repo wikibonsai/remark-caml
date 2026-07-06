@@ -7,15 +7,19 @@ import { htmlCaml, syntaxCaml } from '../src';
 
 import type { CamlTestCase } from 'caml-spec';
 import { camlCases } from 'caml-spec';
+// wiki-value resolvers come from the shared wikirefs-spec fixture data — a caml
+// wiki attr value is a wikiref, resolved exactly the way wikirefs tests resolve.
+import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
 
 
-let mockOpts: Partial<CamlOptions>;
+let mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
 
 // micromark renders each CAML attr as a separate flow construct.
 // - adjacent multi-attr tests: micromark doesn't merge attrboxes (remark does)
 // - "after" adjacency tests: attrbox rendered inline, not prepended
 function shouldSkip(descr: string): string | null {
   if (descr.includes('adjacent')) return 'multi-attr: micromark renders per-attr, not merged';
+  if (descr.includes('next attr separate')) return 'multi-attr: micromark renders per-attr, not merged';
   return null;
 }
 

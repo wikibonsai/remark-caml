@@ -15,7 +15,6 @@ import type {
 
 import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
-import * as wikirefs from 'wikirefs';
 
 import { deepMerge } from '../util/merge';
 
@@ -38,6 +37,7 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
     cssNames: {
       attr: 'attr',
       attrbox: 'attrbox',
+      attrItem: 'attr-item',
       attrboxTitle: 'attrbox-title',
       // [[wikiattrs]]-related
       wiki: 'wiki',
@@ -116,16 +116,35 @@ export function buildAttrBox(
       const groupNode: any = {
         type: 'attr-group',
         children: [] as (AttrKeyNode | AttrValNode)[],
-        data: { hName: 'div', hProperties: { className: ['attr-item'] } },
+        data: { hName: 'div', hProperties: { className: [ fullOpts.cssNames.attrItem ] } },
       };
       attrBoxListNode.children.push(groupNode);
       addAttrKey(groupNode, attrtype, fullOpts);
       for (const item of items as unknown as any) {
-        if (item.type === 'wiki' && item.filename !== undefined) {
-          // wikirefs-enriched wiki value (has filename, htmlHref, etc.)
-          addWikiAttrVal(groupNode, attrtype, item, fullOpts);
+        if (item.type === 'wiki') {
+          // Resolve the wiki value standalone via caml's own resolvers (mirrors
+          // micromark-extension-caml/html.ts) — no co-registered wikirefs needed.
+          // If a co-registered plugin already enriched it (filename/htmlHref set),
+          // prefer that.
+          const o: any = fullOpts;
+          const fname: string = item.filename !== undefined ? item.filename : String(item.value);
+          const resolveHtmlHref = o.resolveHtmlHref ?? defaultResolveHtmlHref;
+          const resolveHtmlText = o.resolveHtmlText ?? defaultResolveHtmlText;
+          const htmlHref: string | undefined = item.htmlHref !== undefined ? item.htmlHref : resolveHtmlHref(fname);
+          if (htmlHref) {
+            addWikiAttrVal(groupNode, attrtype, {
+              filename: fname,
+              htmlHref,
+              htmlText: item.htmlText !== undefined ? item.htmlText : (resolveHtmlText(fname) || fname),
+              doctype: item.doctype !== undefined ? item.doctype : (o.resolveDocType ? (o.resolveDocType(fname) || '') : ''),
+              baseUrl: item.baseUrl !== undefined ? item.baseUrl : (o.baseUrl || ''),
+            }, fullOpts);
+          } else {
+            // unresolved -> render raw (plain string span)
+            addAttrVal(groupNode, attrtype, item, fullOpts);
+          }
         } else {
-          // primitive values and plain wiki values (from caml-mkdn resolve)
+          // primitive values (from caml-mkdn resolve)
           addAttrVal(groupNode, attrtype, item, fullOpts);
         }
       }
@@ -211,74 +230,86 @@ export function addAttrVal(
 // todo: link to mdast-util-wikirefs instance
 // this interface is to help cut down on interdependencies between caml + wikirefs
 
+// Default wiki-value resolvers, duplicated from micromark-extension-wikirefs so
+// mdast-util-caml resolves wiki attr values standalone (mirrors html.ts). Media-ext
+// handling omitted (attr values are note refs). Keep in sync with:
+// https://github.com/wikibonsai/remark-wikirefs/blob/main/micromark-extension-wikirefs/src/util/defaults.ts
+function defaultResolveHtmlHref(fname: string): string {
+  return '/' + fname.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+}
+function defaultResolveHtmlText(fname: string): string {
+  return fname.replace(/-/g, ' ');
+}
+
+// Duplicated from mdast-util-wikirefs' buildWikiAttrNode so mdast-util-caml stays
+// standalone (no mdast-util-wikirefs dep). Builds the wikiattr <a> mdast node for a
+// resolved wiki attr value. Keep the class/href contract in sync with:
+// https://github.com/wikibonsai/remark-wikirefs/blob/main/mdast-util-wikirefs/src/lib/attrbox.ts
+function buildWikiAttrNode(
+  filename: string,
+  attrtype: string | undefined,
+  htmlHref: string | undefined,
+  htmlText: string | undefined,
+  doctype: string | undefined,
+  baseUrl: string,
+  cssNames: any,
+): any {
+  const slug = (s: string): string => s.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+  // invalid — no href, keep the [[brackets]]
+  if (!htmlHref) {
+    return {
+      type: 'wikiattr',
+      children: [{ type: 'text', value: '[[' + filename + ']]' }],
+      data: {
+        hName: 'a',
+        hProperties: { className: [cssNames.attr, cssNames.wiki, cssNames.invalid] },
+      },
+    };
+  }
+  // valid
+  const className: string[] = [
+    cssNames.attr,
+    cssNames.wiki,
+    attrtype ? cssNames.reftype + slug(attrtype) : cssNames.reftype + 'attrtype-error',
+  ];
+  if (doctype && doctype.length > 0) {
+    className.push(cssNames.doctype + slug(doctype));
+  }
+  return {
+    type: 'wikiattr',
+    children: [{ type: 'text', value: htmlText ? htmlText : filename }],
+    data: {
+      hName: 'a',
+      hProperties: {
+        className,
+        href: baseUrl + htmlHref,
+        dataHref: baseUrl + htmlHref,
+      },
+    },
+  };
+}
+
 export function addWikiAttrVal(
   parent: AttrBoxNode | any,
   attrtype: string | undefined,
   wikiVal: any, // wikiVal: WikiAttrData,
   fullOpts: any, // fullOpts: DefaultsWikiRefs & DefaultsWikiAttrs,
 ): void {
-  let wikiNode: any; // let wikiNode: WikiAttrNode;
+  // reuse the sibling's canonical builder rather than re-implementing it
+  const wikiNode: any = buildWikiAttrNode(
+    wikiVal.filename,
+    attrtype,
+    wikiVal.htmlHref,
+    wikiVal.htmlText,
+    wikiVal.doctype,
+    wikiVal.baseUrl,
+    fullOpts.cssNames,
+  );
   const valNode: AttrValNode = {
     type: 'attr-val',
-    children: [],
+    children: [wikiNode],
     data: { hName: 'dd' },
   };
-  // invalid
-  if (!wikiVal.htmlHref) {
-    wikiNode = {
-      type: 'wikiattr',
-      children: [{
-        type: 'text',
-        value: wikirefs.CONST.MARKER.OPEN + wikiVal.filename + wikirefs.CONST.MARKER.CLOSE,
-      }],
-      data: {
-        hName: 'a',
-        hProperties: {
-          className: [
-            fullOpts.cssNames.attr,
-            fullOpts.cssNames.wiki,
-            fullOpts.cssNames.invalid,
-          ],
-        },
-      },
-    };
-  // valid
-  } else {
-    wikiNode = {
-      type: 'wikiattr',
-      children: [{
-        type: 'text',
-        value: wikiVal.htmlText ? wikiVal.htmlText : wikiVal.filename,
-      }],
-      data: {
-        hName: 'a',
-        hProperties: {
-          className: (wikiVal.doctype.length > 0)
-          // with doctype
-            ? [
-              fullOpts.cssNames.attr,
-              fullOpts.cssNames.wiki,
-              attrtype
-                ? fullOpts.cssNames.reftype + attrtype.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '')
-                : fullOpts.cssNames.reftype + 'attrtype-error',
-              fullOpts.cssNames.doctype + wikiVal.doctype.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''),
-            ]
-            // without doctype
-            : [
-              fullOpts.cssNames.attr,
-              fullOpts.cssNames.wiki,
-              attrtype
-                ? fullOpts.cssNames.reftype + attrtype.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '')
-                : fullOpts.cssNames.reftype + 'attrtype-error',
-            ],
-          href: wikiVal.baseUrl + wikiVal.htmlHref,
-          dataHref: wikiVal.baseUrl + wikiVal.htmlHref,
-        },
-      },
-    };
-  }
-  // add wikiattr to attr-val
-  valNode.children.push(wikiNode);
   // add to parent (attr-group div or attrbox-list)
   parent.children.push(valNode);
 }

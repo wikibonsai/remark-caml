@@ -16,6 +16,7 @@ import type {
 const defaultCssNames: OptCssNames = {
   attr: 'attr',
   attrbox: 'attrbox',
+  attrItem: 'attr-item',
   attrboxTitle: 'attrbox-title',
   wiki: 'wiki',
   invalid: 'invalid',
@@ -28,9 +29,28 @@ const defaultAttrs = {
   title: 'Attributes',
 };
 
+// Default wiki-value resolvers, DUPLICATED from micromark-extension-wikirefs so
+// micromark-extension-caml stays standalone (no wikirefs install). Media-extension
+// handling is intentionally omitted (caml attr values are note refs, not media).
+// Keep in sync with:
+// https://github.com/wikibonsai/remark-wikirefs/blob/main/micromark-extension-wikirefs/src/util/defaults.ts
+function defaultResolveHtmlHref(fname: string): string {
+  return '/' + fname.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+}
+function defaultResolveHtmlText(fname: string): string {
+  return fname.replace(/-/g, ' ');
+}
+
 export function htmlCaml(opts: Partial<CamlOptions> = {}) {
   const cssNames = { ...defaultCssNames, ...opts?.cssNames };
   const attrsOpts = { ...defaultAttrs, ...opts?.attrs };
+  const resolveHtmlHref = opts?.resolveHtmlHref ?? defaultResolveHtmlHref;
+  const resolveHtmlText = opts?.resolveHtmlText ?? defaultResolveHtmlText;
+  // NB: no default for resolveDocType (unlike href/text). A filename always has a
+  // sensible default href/text, but nothing has an inherent doctype — only the
+  // consumer's index knows a file's type — so wikirefs exports no default to import.
+  const resolveDocType = opts?.resolveDocType;
+  const baseUrl = opts?.baseUrl ?? '';
 
   // note: enter/exit keys should match a token name
   return {
@@ -83,11 +103,28 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
     this.raw('<aside class="' + cssNames.attrbox + '">\n');
     this.raw('<dl>\n');
     for (const key of keys) {
-      this.raw('<div class="attr-item">\n');
+      this.raw('<div class="' + cssNames.attrItem + '">\n');
       this.raw('<dt>' + key + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
         const keySlug = key.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+        // wiki value: render as an <a> link, resolved via the wikirefs resolvers
+        if (item.type === 'wiki') {
+          const fname: string = String(item.value).replace(/^\[\[/, '').replace(/\]\]$/, '');
+          const href: string | undefined = resolveHtmlHref(fname);
+          const text: string = resolveHtmlText(fname) || fname;
+          const doctype: string = resolveDocType ? (resolveDocType(fname) || '') : '';
+          if (href) {
+            const classes: string[] = [cssNames.attr, cssNames.wiki, cssNames.reftype + keySlug];
+            if (doctype.length > 0) {
+              classes.push(cssNames.doctype + doctype.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''));
+            }
+            this.raw('<dd><a class="' + classes.join(' ') + '" href="' + (baseUrl + href) + '" data-href="' + (baseUrl + href) + '">' + text + '</a></dd>\n');
+          } else {
+            this.raw('<dd><a class="' + cssNames.attr + ' ' + cssNames.wiki + ' ' + cssNames.invalid + '">[[' + fname + ']]</a></dd>\n');
+          }
+          continue;
+        }
         // for multi-line strings, display the resolved value
         const displayText = (item.string && item.string.includes('\n'))
           ? String(item.value)

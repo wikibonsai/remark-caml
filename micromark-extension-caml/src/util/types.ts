@@ -3,6 +3,7 @@
 export interface OptCssNames {
   attr: string;
   attrbox: string;
+  attrItem: string;
   attrboxTitle: string;
   // [[wikiattrs]]-related
   invalid: string;
@@ -31,6 +32,12 @@ export interface OptAttrToMkdn extends OptAttr {
 export interface CamlOptions {
   attrs: Partial<OptAttr | OptAttrToMkdn>;
   cssNames: Partial<OptCssNames>;
+  // wiki value rendering — reuse the wikirefs plugin's resolvers when co-installed;
+  // default to micromark-extension-wikirefs' own default resolvers.
+  resolveHtmlHref?: (fname: string) => string | undefined;
+  resolveHtmlText?: (fname: string) => string | undefined;
+  resolveDocType?: (fname: string) => string | undefined;
+  baseUrl?: string;
 }
 
 // required options

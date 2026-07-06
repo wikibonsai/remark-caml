@@ -17,6 +17,9 @@ import type { TestCaseMdast } from '../../mdast-util-caml/test/types';
 import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
 
 import { camlCases } from 'caml-spec';
+// wiki-value resolvers from the shared wikirefs-spec fixture data (a caml wiki
+// attr value is a wikiref, resolved the same way wikirefs tests resolve).
+import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
 import { mdastCases } from '../../mdast-util-caml/test/cases';
 
 
@@ -38,7 +41,7 @@ function deepMerge(target: any, ...sources: any[]): any {
 
 // setup
 
-let mockOpts: Partial<CamlOptions>;
+let mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
 
 function runMkdnToMdast(contextMsg: string, tests: TestCaseMdast[]): void {
   context(contextMsg, () => {
