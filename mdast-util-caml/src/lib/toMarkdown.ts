@@ -13,8 +13,9 @@ import type {
 } from 'micromark-extension-caml';
 import { WikiAttrData } from 'micromark-extension-caml';
 
+import { defu } from 'defu';
+
 import type { AttrBoxNode } from '../util/types';
-import { deepMerge } from '../util/merge';
 
 // required options
 interface ReqOpts {
@@ -36,7 +37,8 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
       } as OptToMarkdown,
     },
   };
-  const fullOpts: ReqOpts = deepMerge(defaults, opts);
+  // defu(opts, defaults): user opts win, defaults fill gaps — parity with wikirefs
+  const fullOpts: ReqOpts = defu(opts, defaults) as ReqOpts;
   // 'defaults' ensure 'fullOpts.attrs' will be populated above
   const format: string = fullOpts.attrs.toMarkdown.format;
   const listKind: string = fullOpts.attrs.toMarkdown.listKind;

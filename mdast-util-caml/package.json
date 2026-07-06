@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "caml-mkdn": "^0.0.7",
+    "defu": "^6.1.7",
     "mdast-util-from-markdown": "^1.3.0",
     "mdast-util-to-markdown": "^1.5.0",
     "micromark-extension-caml": "^0.0.10-mm",

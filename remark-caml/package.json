@@ -48,6 +48,7 @@
     "@typescript-eslint/eslint-plugin": "^5.43.0",
     "@typescript-eslint/parser": "^5.43.0",
     "caml-spec": "^0.0.4-spec",
+    "defu": "^6.1.7",
     "del-cli": "^3.0.1",
     "eslint": "^8.27.0",
     "mocha": "^10.2.0",

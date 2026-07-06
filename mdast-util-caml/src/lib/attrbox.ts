@@ -13,10 +13,9 @@ import type {
   AttrValNode,
 } from '../util/types';
 
+import { defu } from 'defu';
 import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
-
-import { deepMerge } from '../util/merge';
 
 // required options
 interface ReqOpts {
@@ -46,7 +45,8 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
       doctype: 'doctype__',
     },
   };
-  const fullOpts: ReqOpts = deepMerge(defaults, opts);
+  // defu(opts, defaults): user opts win, defaults fill gaps — parity with wikirefs
+  const fullOpts: ReqOpts = defu(opts, defaults) as ReqOpts;
 
   // todo: should i be making node assertions...?
   //       https://github.com/syntax-tree/unist-util-is#isnode-test-index-parent-context
