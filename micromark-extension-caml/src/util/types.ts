@@ -4,7 +4,6 @@ export interface OptCssNames {
   attr: string;
   attrbox: string;
   attrItem: string;
-  attrboxTitle: string;
   // [[wikiattrs]]-related
   invalid: string;
   wiki: string;

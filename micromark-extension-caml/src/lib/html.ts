@@ -17,7 +17,6 @@ const defaultCssNames: OptCssNames = {
   attr: 'attr',
   attrbox: 'attrbox',
   attrItem: 'attr-item',
-  attrboxTitle: 'attrbox-title',
   wiki: 'wiki',
   invalid: 'invalid',
   reftype: 'reftype__',

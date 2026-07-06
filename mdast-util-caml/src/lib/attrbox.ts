@@ -38,7 +38,6 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
       attr: 'attr',
       attrbox: 'attrbox',
       attrItem: 'attr-item',
-      attrboxTitle: 'attrbox-title',
       // [[wikiattrs]]-related
       wiki: 'wiki',
       invalid: 'invalid',
