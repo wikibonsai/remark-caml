@@ -108,6 +108,11 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
       for (const item of items) {
         const keySlug = key.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers
+        // (or the DUPLICATED defaults above). this <a> intentionally DUPLICATES the
+        // anchor micromark-extension-wikirefs would build, so this extension stays
+        // standalone (no wikirefs install). Keep the class contract in sync with
+        // micromark-extension-wikirefs' wikiattr renderer:
+        // https://github.com/wikibonsai/remark-wikirefs/blob/main/micromark-extension-wikirefs/src/lib/html-wikiattr.ts
         if (item.type === 'wiki') {
           const fname: string = String(item.value).replace(/^\[\[/, '').replace(/\]\]$/, '');
           const href: string | undefined = resolveHtmlHref(fname);
