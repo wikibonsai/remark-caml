@@ -212,10 +212,10 @@ export function addAttrVal(
   parent.children.push(valNode);
 }
 
-// caml renders a wiki attr value as a plain string span (type class 'wiki') showing
-// the literal [[fname]] — it does NOT resolve wikirefs. A co-registered remark-wikirefs
-// finds these `attr wiki` spans (text [[...]]) and upgrades them to resolved links in a
-// later tree transformer (the hand-off — see caml-wikiref-handoff).
+// caml renders a wiki attr value as a plain string span (the 'string' type class)
+// showing the literal [[fname]] — it does NOT resolve wikirefs. A co-registered
+// remark-wikirefs finds attr spans whose text is [[...]] and upgrades them to resolved
+// links in a later tree transformer (the hand-off — see caml-wikiref-handoff).
 export function addWikiAttrString(
   parent: AttrBoxNode | any,
   attrtype: string | undefined,
@@ -232,7 +232,7 @@ export function addWikiAttrString(
       hProperties: {
         className: [
           cssNames.attr,
-          cssNames.wiki,
+          'string',
           attrtype ? slug(attrtype) : 'attrtype-error',
         ],
       },
