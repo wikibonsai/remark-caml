@@ -121,16 +121,20 @@ export function buildAttrBox(
       addAttrKey(groupNode, attrtype, fullOpts);
       for (const item of items as unknown as any) {
         if (item.type === 'wiki') {
-          // Resolve the wiki value standalone via caml's own resolvers (mirrors
-          // micromark-extension-caml/html.ts) — no co-registered wikirefs needed.
-          // If a co-registered plugin already enriched it (filename/htmlHref set),
-          // prefer that.
           const o: any = fullOpts;
           const fname: string = item.filename !== undefined ? item.filename : String(item.value);
-          const resolveHtmlHref = o.resolveHtmlHref ?? defaultResolveHtmlHref;
-          const resolveHtmlText = o.resolveHtmlText ?? defaultResolveHtmlText;
-          const htmlHref: string | undefined = item.htmlHref !== undefined ? item.htmlHref : resolveHtmlHref(fname);
-          if (htmlHref) {
+          // enrich seam (caml-wikiref-enrich-seam): caml does NOT resolve wikirefs
+          // itself. By default (no resolver, not pre-enriched) it emits an INERT wiki
+          // node carrying attr context; remark-wikirefs resolves the `data-wikiref`
+          // marker in a later tree transformer. Resolvers live on wikirefs ONLY.
+          if (!o.resolveHtmlHref && item.htmlHref === undefined) {
+            addInertWikiAttrVal(groupNode, attrtype, fname, fullOpts);
+          } else {
+            // legacy standalone resolution (resolver explicitly passed to caml, or a
+            // co-registered plugin already enriched the item with filename/htmlHref).
+            const resolveHtmlHref = o.resolveHtmlHref ?? defaultResolveHtmlHref;
+            const resolveHtmlText = o.resolveHtmlText ?? defaultResolveHtmlText;
+            const htmlHref: string | undefined = item.htmlHref !== undefined ? item.htmlHref : resolveHtmlHref(fname);
             addWikiAttrVal(groupNode, attrtype, {
               filename: fname,
               htmlHref,
@@ -138,9 +142,6 @@ export function buildAttrBox(
               doctype: item.doctype !== undefined ? item.doctype : (o.resolveDocType ? (o.resolveDocType(fname) || '') : ''),
               baseUrl: item.baseUrl !== undefined ? item.baseUrl : (o.baseUrl || ''),
             }, fullOpts);
-          } else {
-            // unresolved -> render raw (plain string span)
-            addAttrVal(groupNode, attrtype, item, fullOpts);
           }
         } else {
           // primitive values (from caml-mkdn resolve)
@@ -286,6 +287,41 @@ function buildWikiAttrNode(
       },
     },
   };
+}
+
+// enrich seam: build an INERT wiki attr value node. caml owns the attr-context
+// classes (reftype); the `data-wikiref` hProperty (wikirefs' vocabulary) lets a
+// co-registered remark-wikirefs resolve it in a later tree transformer. Renders as
+// <a class="attr wiki reftype__<key>" data-wikiref="<fname>">[[fname]]</a> — inert
+// (literal brackets, no href) when no wikirefs is present.
+export function addInertWikiAttrVal(
+  parent: AttrBoxNode | any,
+  attrtype: string | undefined,
+  filename: string,
+  fullOpts: any,
+): void {
+  const slug = (s: string): string => s.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+  const cssNames: any = fullOpts.cssNames;
+  const wikiNode: any = {
+    type: 'wikiattr',
+    children: [{ type: 'text', value: '[[' + filename + ']]' }],
+    data: {
+      hName: 'a',
+      hProperties: {
+        className: [
+          cssNames.attr,
+          cssNames.wiki,
+          attrtype ? cssNames.reftype + slug(attrtype) : cssNames.reftype + 'attrtype-error',
+        ],
+        dataWikiref: filename,
+      },
+    },
+  };
+  parent.children.push({
+    type: 'attr-val',
+    children: [wikiNode],
+    data: { hName: 'dd' },
+  } as AttrValNode);
 }
 
 export function addWikiAttrVal(
