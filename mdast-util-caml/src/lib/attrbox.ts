@@ -121,28 +121,13 @@ export function buildAttrBox(
       addAttrKey(groupNode, attrtype, fullOpts);
       for (const item of items as unknown as any) {
         if (item.type === 'wiki') {
-          const o: any = fullOpts;
+          // caml does NOT resolve wikirefs. A wiki value renders like any other value —
+          // a plain string span showing the literal [[fname]] (type class 'wiki'). A
+          // co-registered remark-wikirefs finds these `attr wiki` spans and upgrades them
+          // to resolved links in a later tree transformer (the hand-off — see
+          // caml-wikiref-handoff). With no wikirefs, the string span is the output.
           const fname: string = item.filename !== undefined ? item.filename : String(item.value);
-          // enrich hand-off (caml-wikiref-handoff): caml does NOT resolve wikirefs
-          // itself. By default (no resolver, not pre-enriched) it emits an unresolved wiki
-          // node carrying attr context; remark-wikirefs resolves the `data-wikiref`
-          // marker in a later tree transformer. Resolvers live on wikirefs ONLY.
-          if (!o.resolveHtmlHref && item.htmlHref === undefined) {
-            addWikiAttrMarker(groupNode, attrtype, fname, fullOpts);
-          } else {
-            // legacy standalone resolution (resolver explicitly passed to caml, or a
-            // co-registered plugin already enriched the item with filename/htmlHref).
-            const resolveHtmlHref = o.resolveHtmlHref ?? defaultResolveHtmlHref;
-            const resolveHtmlText = o.resolveHtmlText ?? defaultResolveHtmlText;
-            const htmlHref: string | undefined = item.htmlHref !== undefined ? item.htmlHref : resolveHtmlHref(fname);
-            addWikiAttrVal(groupNode, attrtype, {
-              filename: fname,
-              htmlHref,
-              htmlText: item.htmlText !== undefined ? item.htmlText : (resolveHtmlText(fname) || fname),
-              doctype: item.doctype !== undefined ? item.doctype : (o.resolveDocType ? (o.resolveDocType(fname) || '') : ''),
-              baseUrl: item.baseUrl !== undefined ? item.baseUrl : (o.baseUrl || ''),
-            }, fullOpts);
-          }
+          addWikiAttrString(groupNode, attrtype, fname, fullOpts);
         } else {
           // primitive values (from caml-mkdn resolve)
           addAttrVal(groupNode, attrtype, item, fullOpts);
@@ -227,74 +212,11 @@ export function addAttrVal(
   parent.children.push(valNode);
 }
 
-// todo: link to mdast-util-wikirefs instance
-// this interface is to help cut down on interdependencies between caml + wikirefs
-
-// Default wiki-value resolvers, duplicated from micromark-extension-wikirefs so
-// mdast-util-caml resolves wiki attr values standalone (mirrors html.ts). Media-ext
-// handling omitted (attr values are note refs). Keep in sync with:
-// https://github.com/wikibonsai/remark-wikirefs/blob/main/micromark-extension-wikirefs/src/util/defaults.ts
-function defaultResolveHtmlHref(fname: string): string {
-  return '/' + fname.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
-}
-function defaultResolveHtmlText(fname: string): string {
-  return fname.replace(/-/g, ' ');
-}
-
-// Duplicated from mdast-util-wikirefs' buildWikiAttrNode so mdast-util-caml stays
-// standalone (no mdast-util-wikirefs dep). Builds the wikiattr <a> mdast node for a
-// resolved wiki attr value. Keep the class/href contract in sync with:
-// https://github.com/wikibonsai/remark-wikirefs/blob/main/mdast-util-wikirefs/src/lib/attrbox.ts
-function buildWikiAttrNode(
-  filename: string,
-  attrtype: string | undefined,
-  htmlHref: string | undefined,
-  htmlText: string | undefined,
-  doctype: string | undefined,
-  baseUrl: string,
-  cssNames: any,
-): any {
-  const slug = (s: string): string => s.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
-  // invalid — no href, keep the [[brackets]]
-  if (!htmlHref) {
-    return {
-      type: 'wikiattr',
-      children: [{ type: 'text', value: '[[' + filename + ']]' }],
-      data: {
-        hName: 'a',
-        hProperties: { className: [cssNames.attr, cssNames.wiki, cssNames.invalid] },
-      },
-    };
-  }
-  // valid
-  const className: string[] = [
-    cssNames.attr,
-    cssNames.wiki,
-    attrtype ? cssNames.reftype + slug(attrtype) : cssNames.reftype + 'attrtype-error',
-  ];
-  if (doctype && doctype.length > 0) {
-    className.push(cssNames.doctype + slug(doctype));
-  }
-  return {
-    type: 'wikiattr',
-    children: [{ type: 'text', value: htmlText ? htmlText : filename }],
-    data: {
-      hName: 'a',
-      hProperties: {
-        className,
-        href: baseUrl + htmlHref,
-        dataHref: baseUrl + htmlHref,
-      },
-    },
-  };
-}
-
-// enrich hand-off: build an unresolved wiki attr value node. caml owns the attr-context
-// classes (reftype); the `data-wikiref` hProperty (wikirefs' vocabulary) lets a
-// co-registered remark-wikirefs resolve it in a later tree transformer. Renders as
-// <a class="attr wiki reftype__<key>" data-wikiref="<fname>">[[fname]]</a> — unresolved
-// (literal brackets, no href) when no wikirefs is present.
-export function addWikiAttrMarker(
+// caml renders a wiki attr value as a plain string span (type class 'wiki') showing
+// the literal [[fname]] — it does NOT resolve wikirefs. A co-registered remark-wikirefs
+// finds these `attr wiki` spans (text [[...]]) and upgrades them to resolved links in a
+// later tree transformer (the hand-off — see caml-wikiref-handoff).
+export function addWikiAttrString(
   parent: AttrBoxNode | any,
   attrtype: string | undefined,
   filename: string,
@@ -306,14 +228,13 @@ export function addWikiAttrMarker(
     type: 'wikiattr',
     children: [{ type: 'text', value: '[[' + filename + ']]' }],
     data: {
-      hName: 'a',
+      hName: 'span',
       hProperties: {
         className: [
           cssNames.attr,
           cssNames.wiki,
-          attrtype ? cssNames.reftype + slug(attrtype) : cssNames.reftype + 'attrtype-error',
+          attrtype ? slug(attrtype) : 'attrtype-error',
         ],
-        dataWikiref: filename,
       },
     },
   };
@@ -322,29 +243,4 @@ export function addWikiAttrMarker(
     children: [wikiNode],
     data: { hName: 'dd' },
   } as AttrValNode);
-}
-
-export function addWikiAttrVal(
-  parent: AttrBoxNode | any,
-  attrtype: string | undefined,
-  wikiVal: any, // wikiVal: WikiAttrData,
-  fullOpts: any, // fullOpts: DefaultsWikiRefs & DefaultsWikiAttrs,
-): void {
-  // reuse the sibling's canonical builder rather than re-implementing it
-  const wikiNode: any = buildWikiAttrNode(
-    wikiVal.filename,
-    attrtype,
-    wikiVal.htmlHref,
-    wikiVal.htmlText,
-    wikiVal.doctype,
-    wikiVal.baseUrl,
-    fullOpts.cssNames,
-  );
-  const valNode: AttrValNode = {
-    type: 'attr-val',
-    children: [wikiNode],
-    data: { hName: 'dd' },
-  };
-  // add to parent (attr-group div or attrbox-list)
-  parent.children.push(valNode);
 }

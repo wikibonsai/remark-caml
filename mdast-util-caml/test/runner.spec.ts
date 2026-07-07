@@ -125,4 +125,26 @@ describe('mdast-util-caml', () => {
   runToMarkdown('mdast -> mkdn', mdastCases);
   runInitAttrBox('build attrbox', mdastBuilderCases);
 
+  // regression: caml does NOT resolve wiki values — a wiki attr renders as a plain
+  // string span (hName 'span', class [attr, wiki, keyslug], text [[fname]]), never
+  // crashing on the primitive path. (Resolution to a link is a co-registered
+  // remark-wikirefs concern.)
+  it('wiki attr renders a string span, not an anchor (no crash)', () => {
+    const dataNode: any = {
+      type: 'attrbox-data',
+      data: { items: { 'attrtype': [ { type: 'wiki', value: 'some-note' } ] } },
+    };
+    const root: Uni.Parent = {
+      type: 'root',
+      children: [ { type: 'paragraph', children: [dataNode] } as any ],
+    };
+    let out: AttrBoxNode | undefined;
+    assert.doesNotThrow(() => { out = initAttrBox(root, {}); });
+    const json: string = JSON.stringify(out);
+    assert.ok(json.includes('"hName":"span"'), 'wiki value renders as a span');
+    assert.ok(json.includes('[[some-note]]'), 'shows the literal [[fname]]');
+    assert.ok(json.includes('"attrtype"'), 'className carries the keyslug');
+    assert.ok(!json.includes('href'), 'no href — caml does not resolve');
+  });
+
 });
