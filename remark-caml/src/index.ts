@@ -14,6 +14,12 @@ export function remarkCaml(this: any, opts?: Partial<CamlOptions>) {
   // warn for earlier versions
   remarkV13Warning(this);
 
+  // enrich hand-off auto-detect (caml-wikiref-handoff): claim the attrbox on the
+  // shared processor data so a co-registered remark-wikirefs stands down its own
+  // attr-BLOCK parsing (it still resolves the wiki VALUES + handles links/embeds).
+  // Requires remark-caml registered BEFORE remark-wikirefs (its attacher runs first).
+  if (doRenderAttrBox) { data.attrBox = true; }
+
   add('micromarkExtensions', syntaxCaml(opts));
   add('fromMarkdownExtensions', fromMarkdownCaml(opts));
   add('toMarkdownExtensions', toMarkdownCaml(opts));
