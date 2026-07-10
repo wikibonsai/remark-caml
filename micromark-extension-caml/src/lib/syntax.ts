@@ -118,6 +118,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     let inSingleQuote: boolean = false;
     // typed wikilink detection: track consecutive closing brackets
     let closeBracketCount: number = 0;
+    // labelled-wikilink detection: net '[' vs ']' depth, to spot a pipe inside '[[ ]]'
+    let bracketDepth: number = 0;
     // multi-line string state
     let isMultiLineStr: boolean = false;
 
@@ -337,9 +339,14 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // end
       if ((!inDoubleQuote && !inSingleQuote && (code === codes.comma))
         || markdownLineEnding(code)
+        // claim the attr at bare EOF too (a value not terminated by a newline) —
+        // parity with markdown-it-caml / marked-caml, which accept a final line with
+        // no trailing '\n'. the fork below routes to consumeListComma -> done(eof).
+        || (code === codes.eof)
       ) {
         if (!hasValue) { return nok(code); }
         closeBracketCount = 0;
+        bracketDepth = 0;
         effects.exit(CamlToken.camlValTxt as any);
         // fork or end
         // list-comma-separated
@@ -364,11 +371,26 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       ) {
         return nok(code);
       }
-      // track consecutive closing brackets
+      // track consecutive closing brackets. don't reset on whitespace, so trailing text
+      // AFTER a space still trips the reject above ('[[target]] text' is a typed wikilink,
+      // not a wikiattr) — parity with markdown-it-caml / marked-caml's '\]\][ \t]*[^\s,\]]'.
       if (code === codes.rightSquareBracket) {
         closeBracketCount++;
-      } else {
+      } else if (!markdownSpace(code)) {
         closeBracketCount = 0;
+      }
+      // track net bracket depth for labelled-wikilink detection
+      if (code === codes.leftSquareBracket) {
+        bracketDepth++;
+      } else if (code === codes.rightSquareBracket && bracketDepth > 0) {
+        bracketDepth--;
+      }
+      // labelled wikilinks are typed wikilinks, not attrs: a pipe inside '[[ ]]'
+      // ('[[target|label]]') means display-text prose, so caml defers (nok) and a
+      // co-registered wikirefs renders the typed wikilink. (A bare '[[target]]' stays a
+      // wikiattr; a plain string with a pipe has no '[[' context and is unaffected.)
+      if (code === codes.verticalBar && bracketDepth >= 2) {
+        return nok(code);
       }
       // continue
       if (!markdownLineEndingOrSpace(code)) {
