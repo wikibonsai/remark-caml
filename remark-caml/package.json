@@ -31,7 +31,7 @@
     "dev:fix-links": "yarn link micromark-extension-caml mdast-util-caml"
   },
   "dependencies": {
-    "caml-mkdn": "^0.0.8",
+    "caml-mkdn": "^0.0.9",
     "mdast-util-caml": "^0.0.15-md",
     "micromark-extension-caml": "^0.0.10-mm"
   },
@@ -47,7 +47,7 @@
     "@types/unist": "^2.0.6",
     "@typescript-eslint/eslint-plugin": "^5.43.0",
     "@typescript-eslint/parser": "^5.43.0",
-    "caml-spec": "^0.0.4-spec",
+    "caml-spec": "^0.0.6-spec",
     "defu": "^6.1.7",
     "del-cli": "^3.0.1",
     "eslint": "^8.27.0",
