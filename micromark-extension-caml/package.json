@@ -30,7 +30,7 @@
     "test": "mocha"
   },
   "dependencies": {
-    "caml-mkdn": "^0.0.7",
+    "caml-mkdn": "^0.0.8",
     "micromark-factory-space": "^1.0.0",
     "micromark-util-character": "^1.1.0",
     "micromark-util-chunked": "^1.0.0",
