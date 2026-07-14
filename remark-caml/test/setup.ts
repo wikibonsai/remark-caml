@@ -7,15 +7,18 @@ import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 
 import { remarkCaml } from '../src';
-import { remarkWikiRefs } from 'remark-wikirefs';
 
 import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
 
 
 // shared render-test setup for BOTH render-wo-wiki (caml alone) and render-w-wiki
-// (caml + wikirefs co-registered). the two suites differ ONLY in whether remarkWikiRefs
-// is added to the pipeline (AFTER remarkCaml — caml builds the attrbox, wikirefs
-// resolves the wiki VALUES). shared here.
+// (caml + wikirefs co-registered). the two suites differ ONLY in whether a wiki
+// extension is added to the pipeline (AFTER remarkCaml — caml builds the attrbox,
+// wikirefs resolves the wiki VALUES). shared here.
+//
+// NOTE: setup.ts does NOT import remark-wikirefs. The dual spec (render-w-wiki) injects
+// it via the `wikiExt` param, so caml's suite stays loadable when the optional wikirefs
+// sibling isn't installed — the dual spec is then excluded via .mocharc.cjs.
 
 // a minimal case shape (camlCases / camlWithoutWikiRefsCases / wikiAttrCases all match).
 export interface RenderCase {
@@ -25,15 +28,16 @@ export interface RenderCase {
   opts?: any;
 }
 
-// build a unified caml render pipeline. withWiki co-registers remarkWikiRefs, which
+// build a unified caml render pipeline. Pass a wikiExt (remarkWikiRefs, injected by the
+// dual spec) to co-register it AFTER remarkCaml — caml builds the attrbox, wikirefs
 // upgrades caml's wiki-valued string spans into resolved links (the hand-off).
-export function buildProcessor(testOpts: any, withWiki: boolean = false): Processor {
+export function buildProcessor(testOpts: any, wikiExt?: any): Processor {
   const opts: any = defu(testOpts || {}, makeMockOptsForRenderOnly());
   /* eslint-disable indent */
   let p: Processor = unified().use(remarkParse)
                              .use(remarkCaml, opts);
-  if (withWiki) {
-    p = p.use(remarkWikiRefs, opts);
+  if (wikiExt) {
+    p = p.use(wikiExt, opts);
   }
   p = p.use(remarkRehype)
        .use(rehypeStringify);
@@ -59,13 +63,13 @@ export function remarkifyHtml(html: string): string {
 // iterate cases, render, assert. `overrides` (descr -> html) supplies per-suite expected
 // html for cases that diverge between the wo/w-wiki contexts (applied at assert-time so
 // the shared case objects are never mutated).
-export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<string, string>, withWiki: boolean = false): void {
+export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<string, string>, wikiExt?: any): void {
   context(contextMsg, () => {
     let i: number = 0;
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
       it(desc, () => {
-        const processor: Processor = buildProcessor(test.opts, withWiki);
+        const processor: Processor = buildProcessor(test.opts, wikiExt);
         const actlHtml: string = String(processor.processSync(test.mkdn));
         const expdHtml: string = (overrides && (test.descr in overrides)) ? overrides[test.descr] : remarkifyHtml(test.html);
         assert.strictEqual(

@@ -4,26 +4,31 @@ import { Processor } from 'unified';
 
 import { camlCases } from 'caml-spec';
 
+// the wikirefs sibling is injected here (not imported in setup.ts) so caml's suite stays
+// loadable without it. This whole file is excluded from the run when remark-wikirefs isn't
+// installed — see .mocharc.cjs (which require.resolve-gates on the sibling).
+import { remarkWikiRefs } from 'remark-wikirefs';
+
 import { buildProcessor, run } from './setup';
 
 
-// caml + wikirefs co-registered — the mirror of remark-wikirefs's render-w-caml, from the
-// caml side. caml OWNS the attrbox; wikirefs RESOLVES the wiki VALUES (the hand-off). Runs
-// camlCases (caml primitives — same attrbox output as caml-alone, doubling as a wikirefs
-// stand-down regression) + a hand-off smoke test (a wiki-valued attr resolves to a link).
+// caml + wikirefs co-registered, from the caml side. caml OWNS the attrbox; wikirefs
+// RESOLVES the wiki VALUES (the hand-off). Runs camlCases (caml primitives — same attrbox
+// output as caml-alone, doubling as a wikirefs stand-down regression) + a hand-off smoke
+// test (a wiki-valued attr resolves to a link). These cover caml's actual contribution to
+// the dual: it owns the attrbox and hands wiki values down to wikirefs to resolve.
 //
-// SCOPE: the full wikiAttrCases dual (every wikiattr edge case through caml + wikirefs) is
-// authoritatively covered in remark-wikirefs's render-w-caml (green). It is NOT re-run here:
-// in this dev/yarn-link context, remark-wikirefs's inline-wikilink rendering (needed by the
-// "not an attr -> wikilink" wikiattr cases) resolves to empty because its mdast-util-wikirefs
-// toHast handlers don't resolve through the link from remark-caml — a link artifact, not a
-// code bug (those cases pass in remark-wikirefs's own suite, and astro validates real render).
-// See _roadmap/design--caml-fixes.md.
+// SCOPE: inline/body wikilink rendering (the "not an attr -> wikilink" cases) is NOT re-run
+// here. It's authoritatively covered in remark-wikirefs's OWN suite. Under THIS repo's
+// yarn-linked remark-wikirefs, inline wikilinks render empty — a duplicate-module-instance
+// link artifact (the mdast-util-wikirefs toHast handler doesn't fire on nodes from the
+// linked micromark instance). It reproduces with remark-wikirefs ALONE, so it's not
+// caml-related; real installs + astro render correctly. See _roadmap/design--caml-fixes.md.
 
 describe('remark-caml: caml + wikirefs', () => {
 
   it('hand-off: wikirefs resolves a caml wiki value (single attrbox, wiki value resolved)', () => {
-    const processor: Processor = buildProcessor({}, true);
+    const processor: Processor = buildProcessor({}, remarkWikiRefs);
     const html: string = String(processor.processSync(':attrtype::[[fname-a]]\n'));
     assert.strictEqual((html.match(/<aside class="attrbox">/g) || []).length, 1, 'exactly one attrbox (no double)');
     assert.ok(html.includes('<a class="attr wiki reftype__attrtype"'), 'wiki value resolved by wikirefs');
@@ -32,7 +37,7 @@ describe('remark-caml: caml + wikirefs', () => {
 
   describe('render; mkdn -> html (caml + wikirefs)', () => {
 
-    run('camlCases (caml owns attrbox; wikirefs stands down for primitives)', camlCases, undefined, true);
+    run('camlCases (caml owns attrbox; wikirefs stands down for primitives)', camlCases, undefined, remarkWikiRefs);
 
   });
 
