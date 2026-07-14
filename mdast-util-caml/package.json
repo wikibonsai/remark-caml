@@ -63,7 +63,8 @@
     "unified": "^10.1.2",
     "unist-util-visit": "^3.0.1",
     "micromark-extension-wikirefs": "^0.0.8-mm",
-    "mdast-util-wikirefs": "^0.0.9-md"
+    "mdast-util-wikirefs": "^0.0.9-md",
+    "wikirefs-spec": "^0.0.6-spec"
   },
   "keywords": [
     "attr",
