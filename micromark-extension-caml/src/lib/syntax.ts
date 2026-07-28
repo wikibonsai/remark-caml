@@ -266,10 +266,14 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // invalid
       if (!markdownBullet(code)) { return nok(code); }
       // end
-      effects.enter(CamlToken.camlListBullet as any);
       return consumeListBullet(code);
     }
 
+    // a mkdn-list bullet is a bullet char (-*+) followed by a SINGLE space, per
+    // caml-mkdn's canonical RGX.MARKER.BULLET (= /[^\S\r\n]{0,4}([+*-]) /). markdownBullet()
+    // only matches the char, so the "+ space" half is enforced here. rejecting '--'/'**'/'-x'
+    // (bullet not followed by a space) is what makes 'key::\n---' fall through cleanly to
+    // markdown (setext heading) instead of being mis-consumed and emptied (data-loss).
     function consumeListBullet (code: Code): State | void {
       const bulletAndSpace: number = 2;
       // end
@@ -286,27 +290,19 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         effects.enter(CamlToken.camlValTxt as any);
         return consumeValue(code);
       }
-      // invalid
-      if ((cursorListBulletMarker < listBulletMarker.length)
-          && !markdownLineEnding(code)
-          && !markdownBullet(code)
-          && !markdownSpace(code)
-      ) {
-        // end if hasValue
-        return nok(code);
-      }
-      // bullet: -*+
-      if (markdownBullet(code)) {
+      // position 0: require a bullet char (-*+)
+      if (cursorListBulletMarker === 0) {
+        if (!markdownBullet(code)) { return nok(code); }
         effects.enter(CamlToken.camlListBullet as any);
         effects.consume(code);
         cursorListBulletMarker++;
+        return consumeListBullet;
       }
-      // single space
-      if (markdownSpace(code) && !consumedBulletWhiteSpace) {
-        consumedBulletWhiteSpace = true;
-        cursorListBulletMarker++;
-        effects.consume(code);
-      }
+      // position 1: require EXACTLY one space after the bullet char (rejects '--', '**', '-x')
+      if (!markdownSpace(code)) { return nok(code); }
+      consumedBulletWhiteSpace = true;
+      cursorListBulletMarker++;
+      effects.consume(code);
       return consumeListBullet;
     }
 
