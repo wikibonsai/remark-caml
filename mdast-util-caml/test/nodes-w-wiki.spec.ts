@@ -42,7 +42,12 @@ describe('mdast-util-caml: caml + wikirefs (co-registered)', () => {
     const tree: any = parse(':attrtype::[[fname-a]]\n\n[[fname-b]]\n');
     const box: any = find(tree, 'attrbox-data');
     assert.ok(box, 'caml attrbox-data node present');
-    assert.strictEqual(box.data.items.attrtype[0].filename, 'fname-a', 'caml attr wiki value = fname-a');
+    // caml owns the whole attr line and resolves the value via the shared CAML.resolve
+    // (type 'wiki' + resolved filename in `value`) — the same shape markdown-it-caml /
+    // marked-caml produce. href/anchor resolution is wikirefs' job at the remark
+    // transformer layer, so it is NOT present at this raw mdast-util layer.
+    assert.strictEqual(box.data.items.attrtype[0].type, 'wiki', 'caml attr value typed as wiki');
+    assert.strictEqual(box.data.items.attrtype[0].value, 'fname-a', 'caml attr wiki value resolves to fname-a');
     const link: any = find(tree, 'wikilink');
     assert.ok(link, 'wikirefs wikilink node present');
     assert.strictEqual(link.data.item.filename, 'fname-b', 'wikirefs inline link = fname-b');
@@ -51,8 +56,11 @@ describe('mdast-util-caml: caml + wikirefs (co-registered)', () => {
   it('caml attr wiki value carries resolved data (the anchor flip itself is a remark concern)', () => {
     const tree: any = parse(':attrtype::[[fname-a]]\n');
     const box: any = find(tree, 'attrbox-data');
+    // resolved data at the mdast-util layer = type + resolved filename (via CAML.resolve);
+    // the string-span -> resolved <a> FLIP (href/anchor) is applied by remark-wikirefs's
+    // tree transformer, covered by remark-wikirefs's render-w-caml — not here.
     assert.strictEqual(box.data.items.attrtype[0].type, 'wiki', 'value typed as wiki');
-    assert.ok(box.data.items.attrtype[0].htmlHref, 'wiki attr value carries a resolved htmlHref in its data');
+    assert.strictEqual(box.data.items.attrtype[0].value, 'fname-a', 'wiki attr value carries its resolved filename');
   });
 
 });
