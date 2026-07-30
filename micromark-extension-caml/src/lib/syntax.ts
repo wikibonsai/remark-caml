@@ -6,12 +6,12 @@ import { codes } from 'micromark-util-symbol/codes';
 import { CamlOptions } from '../util/types';
 import { keyUsableCharCodes } from '../util/const';
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ok as assert } from 'uvu/assert';
-import { push } from 'micromark-util-chunked';
 import type { Event } from 'micromark/dev/lib/compile';
 import type { Tokenizer } from 'micromark/dev/lib/initialize/document';
 import type { State, Effects, TokenizeContext } from 'micromark/dev/lib/create-tokenizer';
-import type { /*Code,*/ Resolver } from 'micromark-util-types';
+import type { Resolver } from 'micromark-util-types';
 
 import { types as UnifiedTypeToken } from 'micromark-util-symbol/types';
 import {
@@ -21,7 +21,7 @@ import {
 } from 'micromark-util-character';
 import { factorySpace } from 'micromark-factory-space';
 
-import { RGX } from 'caml-mkdn';
+import { RGX, CONST } from 'caml-mkdn';
 
 import {
   markdownBullet,
@@ -29,32 +29,68 @@ import {
 } from '../util/const';
 
 
-const keyPrefixMarker = ':';
-const keyMarker = '::';
-const listBulletMarker = '- '; // only listBulletMarker.length used -- have to use markdownBullet() function to test for -*+
+// markers inherited from caml-mkdn (the single source of truth), consumed char-by-char
+// via `.charCodeAt()` / `.length` — mirrors micromark-extension-wikirefs' use of
+// `wikirefs.CONST.MARKER.PREFIX` / `.TYPE`.
+const keyPrefixMarker: string = CONST.MARKER.KEY_PRFX;
+const keyMarker: string = CONST.MARKER.COL;
+
+// internal line endings inside a multi-line block scalar. NOT `types.lineEnding`:
+// the default html compiler renders `lineEnding` as a literal '\n', which would leak
+// stray newlines before the attrbox. an unknown type has no compiler handler (emits
+// nothing); the block's raw text is still captured by the enclosing camlValTxt token
+// via sliceSerialize (position-based), so resolve() sees the whole block.
+const camlValLineEnding = 'camlValLineEnding';
+
+// cross-line state carried on `self.containerState` (micromark restores it per line).
+interface CamlContainerState {
+  open?: boolean;       // camlAttr enter emitted
+  isListMkdn?: boolean; // this attr expects '- item' value lines on subsequent lines
+}
+
+// SPIKE: caml as a micromark *container* (document) construct rather than a *flow*
+// construct. the flow version needed `concrete: true` (to keep same-line + comma
+// value parsing from being pierced), but `concrete` eats the line-ending and
+// suppresses container interruption -> the MANGLE (`key::\n> quote` merges lines,
+// destroys the blockquote). as a container, caml's `continuation` is checked BEFORE
+// new-container detection: it *claims* '- item' value lines and *releases* '> quote'
+// / '---' / plain lines so blockquote / setext form naturally. no `concrete` needed.
+//
+// line-1 (single value, comma list, multi-line block scalar) is handled in `tokenize`
+// (open), which may span lines for a block scalar (the value is one contiguous
+// camlValTxt token -- html.ts sliceSerialize's it whole). subsequent '- item' lines
+// are handled one-per-line in `continuation` (each its own camlValTxt token). the
+// bare-key case (`key::\n- item`) can't be resolved on line 1 alone, so open does a
+// non-consuming lookahead for a '- ' first item; if absent, open noks (no attr).
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
-  const flow: ConstructRecord = {} as ConstructRecord;
+  const document: ConstructRecord = {} as ConstructRecord;
+  const construct = {
+    name: 'caml',
+    tokenize: tokenizeCamlOpen as Tokenizer,
+    continuation: { tokenize: tokenizeCamlContinuation as Tokenizer },
+    exit: exitCaml,
+    resolveAll: resolveAttrs as Resolver,
+  };
   /* eslint-disable indent */
   // hooks                            // w/ prefix
   const hooks: Code[] = ([] as Code[]).concat([codes.colon])
                                       // w/out prefix
                                       .concat(Object.values(keyUsableCharCodes));
   /* eslint-enable indent */
-  // todo: any way to make this...nicer?
+  // SPIKE: as a *document* construct, caml must NOT share a hook code with a core
+  // container, or it hijacks / corrupts the container stack: '>' (blockquote) and the
+  // list bullets '-' '*' '+'. none of these can legitimately start a caml key, so
+  // drop them from the hooks.
+  const containerCodes: Code[] = [codes.greaterThan, codes.dash, codes.asterisk, codes.plusSign];
   for (const code of hooks) {
-    if (code !== null) {
-      flow[code] = {
-        name: 'caml',
-        tokenize: tokenizeCaml as Tokenizer,
-        concrete: true,
-        resolveAll: resolveAttrs as Resolver,
-      };
+    if (code !== null && !containerCodes.includes(code)) {
+      document[code] = construct;
     }
   }
   // assemble extension
-  return { flow };
+  return { document };
 
   // construct functions
 
@@ -88,31 +124,30 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     return events;
   }
 
-  function tokenizeCaml (this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
+  // container exit: close the camlAttr token opened in `tokenizeCamlOpen`.
+  function exitCaml(this: TokenizeContext, effects: Effects): void {
+    effects.exit(CamlToken.camlAttr as any);
+  }
+
+  // OPEN (line 1): key + same-line value / comma list / multi-line block, OR bare key
+  // followed (lookahead) by a '- item' list first line.
+  function tokenizeCamlOpen (this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
     // skip '@typescript-eslint/no-this-alias'
     // eslint-disable-next-line
     const self: TokenizeContext = this;
+    const state: CamlContainerState = (self.containerState || {}) as CamlContainerState;
     // in-
     let inListComma: boolean;
     // is-
-    // 'is-' signifies the kind of list the current construct might be.
-    // if values continue on the same line, it can only be a comma-separated list
-    // if values continue on the next line, it can only be a mkdn-separated list
-    // then, if no valid value is found, it is either a single variant (from comma) or
-    // an invalid value
     let isListComma: boolean;
-    let isListMkdn: boolean;
     // has-
     let hasKey: boolean;
     let hasValue: boolean;
     // consumed-
     let consumedKeyWhiteSpace: boolean;
-    let consumedBulletWhiteSpace: boolean;
     // cursors
     let cursorKeyPrefixMarker: number = 0;
     let cursorKeyMarker: number = 0;
-    // cursors below need to be reset for each value (for list attrs)
-    let cursorListBulletMarker: number = 0;
     // escape comma-separation when in double or single quotes
     let inDoubleQuote: boolean = false;
     let inSingleQuote: boolean = false;
@@ -120,17 +155,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     let closeBracketCount: number = 0;
     // labelled-wikilink detection: net '[' vs ']' depth, to spot a pipe inside '[[ ]]'
     let bracketDepth: number = 0;
-    // multi-line string state
-    let isMultiLineStr: boolean = false;
 
     return start;
-
-    // each function is given an 'end', 'invalid', and 'continue' comment
-    // to help guide the eye more quickly to the desired line...:
-    // 
-    // 'end'     : is the condition by which to kick out of this function.
-    // 'invalid' : are checks on whether or not to kick out and invalidate the current token ('nok')
-    // 'continue': continue on to the next function ('ok')
 
     function start (code: Code): State | void {
       // 'attr' must start at the start of a line
@@ -141,6 +167,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         return nok(code);
       }
       effects.enter(CamlToken.camlAttr as any);
+      state.open = true;
       // w/ prefix
       if (code === codes.colon) {
         effects.enter(CamlToken.camlKeyPrfxMarker as any);
@@ -212,13 +239,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     }
 
     function forkKind (code: Code): State | void {
-      // one whitespace is allowed for padding between
-      // attrtype marker '::' and left marker '[['
-      // todo:
-      //  https://github.com/micromark/micromark-extension-gfm-footnote/blob/main/dev/lib/syntax.js#L405
-      //  return factorySpace(effects, done, 'gfmFootnoteDefinitionWhitespace')
-      // 	- padding? https://github.com/micromark/micromark-extension-math/blob/main/dev/lib/math-text.js#L169
-      // 	- factorySpace? https://github.com/micromark/micromark-extension-math/blob/main/dev/lib/math-flow.js#L162
+      // one whitespace is allowed for padding between marker '::' and value
       if (markdownSpace(code)) {
         if (consumedKeyWhiteSpace) {
           return nok(code);
@@ -229,15 +250,23 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         effects.exit(UnifiedTypeToken.whitespace);
         return forkKind;
       }
-      // mkdn
-      if (markdownLineEnding(code)) {
-        isListMkdn = true;
-        return listMkdnItemStart(code);
+      // mkdn list: bare key on line 1, value(s) on the following '- item' line(s).
+      // we can't confirm the list from line 1 alone, so lookahead (non-consuming)
+      // for a '- ' first item. if present -> open as an mkdn-list container (value
+      // lines claimed by `continuation`). if absent -> nok (this is NOT an attr;
+      // line 1 falls back to markdown so `key::\n> quote` / `key::\n---` work).
+      if (markdownLineEnding(code) || code === codes.eof) {
+        return effects.check(
+          { partial: true, tokenize: lookaheadListItem as any },
+          onListConfirmed,
+          nok,
+        )(code);
       }
-      // multi-line string indicator (>, |, >-, >+, |-, |+)
+      // multi-line string indicator (>, |, >-, >+, |-, |+): a single block-scalar
+      // value that spans following indented/blank lines. consumed whole here (one
+      // camlValTxt token) so html.ts can sliceSerialize the entire block.
       if (code === codes.greaterThan || code === codes.verticalBar) {
         isListComma = true;
-        isMultiLineStr = true;
         effects.enter(CamlToken.camlValTxt as any);
         return consumeMultiLineIndicator(code);
       }
@@ -250,60 +279,14 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       return nok(code);
     }
 
-    // ref: https://github.com/micromark/micromark/blob/main/packages/micromark-core-commonmark/dev/lib/code-fenced.js#L125
-    function listMkdnItemStart(code: Code): State | void {
-      // continue
-      if (code === codes.eof) {
-        return done(code);
-      }
-      if (markdownLineEnding(code)) {
-        return effects.attempt(
-          { partial: true, tokenize: consumeMkdnListLineEnding as any, },
-          consumeListBullet,
-          done,
-        )(code);
-      }
-      // invalid
-      if (!markdownBullet(code)) { return nok(code); }
-      // end
-      return consumeListBullet(code);
-    }
-
-    // a mkdn-list bullet is a bullet char (-*+) followed by a SINGLE space, per
-    // caml-mkdn's canonical RGX.MARKER.BULLET (= /[^\S\r\n]{0,4}([+*-]) /). markdownBullet()
-    // only matches the char, so the "+ space" half is enforced here. rejecting '--'/'**'/'-x'
-    // (bullet not followed by a space) is what makes 'key::\n---' fall through cleanly to
-    // markdown (setext heading) instead of being mis-consumed and emptied (data-loss).
-    function consumeListBullet (code: Code): State | void {
-      const bulletAndSpace: number = 2;
-      // end
-      if (cursorListBulletMarker === bulletAndSpace) {
-        effects.exit(CamlToken.camlListBullet as any);
-        consumedBulletWhiteSpace = false;
-        cursorListBulletMarker = 0;
-        // check for multi-line string indicator after bullet
-        if (code === codes.greaterThan || code === codes.verticalBar) {
-          isMultiLineStr = true;
-          effects.enter(CamlToken.camlValTxt as any);
-          return consumeMultiLineIndicator(code);
-        }
-        effects.enter(CamlToken.camlValTxt as any);
-        return consumeValue(code);
-      }
-      // position 0: require a bullet char (-*+)
-      if (cursorListBulletMarker === 0) {
-        if (!markdownBullet(code)) { return nok(code); }
-        effects.enter(CamlToken.camlListBullet as any);
-        effects.consume(code);
-        cursorListBulletMarker++;
-        return consumeListBullet;
-      }
-      // position 1: require EXACTLY one space after the bullet char (rejects '--', '**', '-x')
-      if (!markdownSpace(code)) { return nok(code); }
-      consumedBulletWhiteSpace = true;
-      cursorListBulletMarker++;
-      effects.consume(code);
-      return consumeListBullet;
+    // bare key confirmed as an mkdn list (a '- ' item follows). open with no value
+    // yet; the value lines are claimed by `continuation`. ok at the line ending
+    // (document then feeds an empty flow line; continuation runs on the next line).
+    function onListConfirmed (code: Code): State | void {
+      state.isListMkdn = true;
+      // a bare key with a list is a valid attr even though open emitted no value.
+      hasValue = true;
+      return done(code);
     }
 
     function consumeListComma (code: Code): State | void {
@@ -335,24 +318,17 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       // end
       if ((!inDoubleQuote && !inSingleQuote && (code === codes.comma))
         || markdownLineEnding(code)
-        // claim the attr at bare EOF too (a value not terminated by a newline) —
-        // parity with markdown-it-caml / marked-caml, which accept a final line with
-        // no trailing '\n'. the fork below routes to consumeListComma -> done(eof).
         || (code === codes.eof)
       ) {
         if (!hasValue) { return nok(code); }
         closeBracketCount = 0;
         bracketDepth = 0;
         effects.exit(CamlToken.camlValTxt as any);
-        // fork or end
         // list-comma-separated
         if (isListComma) {
           return consumeListComma(code);
         }
-        // list-mkdn-separated
-        if (isListMkdn) {
-          return listMkdnItemStart(code);
-        }
+        return done(code);
       }
       // invalid
       if ((code === null) || !RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
@@ -367,9 +343,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       ) {
         return nok(code);
       }
-      // track consecutive closing brackets. don't reset on whitespace, so trailing text
-      // AFTER a space still trips the reject above ('[[target]] text' is a typed wikilink,
-      // not a wikiattr) — parity with markdown-it-caml / marked-caml's '\]\][ \t]*[^\s,\]]'.
+      // track consecutive closing brackets.
       if (code === codes.rightSquareBracket) {
         closeBracketCount++;
       } else if (!markdownSpace(code)) {
@@ -381,21 +355,16 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       } else if (code === codes.rightSquareBracket && bracketDepth > 0) {
         bracketDepth--;
       }
-      // labelled wikilinks are typed wikilinks, not attrs: a pipe inside '[[ ]]'
-      // ('[[target|label]]') means display-text prose, so caml defers (nok) and a
-      // co-registered wikirefs renders the typed wikilink. (A bare '[[target]]' stays a
-      // wikiattr; a plain string with a pipe has no '[[' context and is unaffected.)
+      // labelled wikilinks are typed wikilinks, not attrs
       if (code === codes.verticalBar && bracketDepth >= 2) {
         return nok(code);
       }
       // continue
       if (!markdownLineEndingOrSpace(code)) {
         hasValue = true;
-        // double quote
         if (codes.quotationMark === code) {
           inDoubleQuote = !inDoubleQuote;
         }
-        // single quote
         if (codes.apostrophe === code) {
           inSingleQuote = !inSingleQuote;
         }
@@ -403,9 +372,9 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       effects.consume(code);
       return consumeValue;
     }
+
     // multi-line string: consume indicator (>, |, >-, >+, |-, |+)
     function consumeMultiLineIndicator (code: Code): State | void {
-      // consume '>' or '|'
       if (code === codes.greaterThan || code === codes.verticalBar) {
         effects.consume(code);
         return consumeMultiLineIndicatorSuffix;
@@ -414,16 +383,13 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     }
 
     function consumeMultiLineIndicatorSuffix (code: Code): State | void {
-      // optional suffix: '-' (strip), '+' (keep)
       if (code === codes.dash || code === codes.plusSign) {
         effects.consume(code);
         return consumeMultiLineExpectNewline;
       }
-      // newline immediately after indicator
       if (markdownLineEnding(code)) {
         return consumeMultiLineExpectNewline(code);
       }
-      // invalid: indicator must be followed by newline (or suffix then newline)
       return nok(code);
     }
 
@@ -432,11 +398,9 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         hasValue = true;
         return consumeMultiLineAtLineEnding(code);
       }
-      // invalid: expected newline after indicator
       return nok(code);
     }
 
-    // at a line ending during multi-line string: attempt to continue
     function consumeMultiLineAtLineEnding (code: Code): State | void {
       if (markdownLineEnding(code) || code === codes.eof) {
         return effects.attempt(
@@ -449,55 +413,219 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     }
 
     function consumeMultiLineContentRest (code: Code): State | void {
-      // end of line
       if (markdownLineEnding(code) || code === codes.eof) {
         return consumeMultiLineAtLineEnding(code);
       }
-      // consume any character on the line
       effects.consume(code);
       return consumeMultiLineContentRest;
     }
 
     function consumeMultiLineDone (code: Code): State | void {
       effects.exit(CamlToken.camlValTxt as any);
-      isMultiLineStr = false;
       return done(code);
     }
 
-    // fin(ish)
+    // fin(ish) — open ends here. do NOT exit camlAttr (that is the container's job,
+    // in exitCaml). just validate and ok at the line ending / eof.
     function done (code: Code): State | void {
       if (!markdownLineEnding(code) && (code !== codes.eof)) { return nok(code); }
       if (!hasKey || !hasValue) { return nok(code); }
-      effects.exit(CamlToken.camlAttr as any);
+      return ok(code);
+    }
+  }
+
+  // CONTINUATION: runs at the start of each subsequent line. only mkdn-list attrs
+  // continue (claiming '- item' value lines). everything else releases the line
+  // (nok) so blockquotes / thematic breaks / paragraphs form after the attr.
+  function tokenizeCamlContinuation (this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
+    // eslint-disable-next-line
+    const self: TokenizeContext = this;
+    const state: CamlContainerState = (self.containerState || {}) as CamlContainerState;
+    let cursorListBulletMarker: number = 0;
+    let hasValue: boolean = false;
+    let closeBracketCount: number = 0;
+    let bracketDepth: number = 0;
+    let inDoubleQuote: boolean = false;
+    let inSingleQuote: boolean = false;
+
+    return start;
+
+    function start (code: Code): State | void {
+      // only mkdn-list attrs continue across lines
+      if (!state.isListMkdn) { return nok(code); }
+      if (code === codes.eof) { return nok(code); }
+      // optional leading indentation before the bullet
+      return factorySpace(effects, atBullet, UnifiedTypeToken.linePrefix)(code);
+    }
+
+    function atBullet (code: Code): State | void {
+      if (!markdownBullet(code)) { return nok(code); }
+      return consumeListBullet(code);
+    }
+
+    // a mkdn-list bullet is a bullet char (-*+) followed by a SINGLE space, per
+    // caml-mkdn's canonical RGX.MARKER.BULLET.
+    function consumeListBullet (code: Code): State | void {
+      const bulletAndSpace: number = 2;
+      // end
+      if (cursorListBulletMarker === bulletAndSpace) {
+        effects.exit(CamlToken.camlListBullet as any);
+        // a list item may itself be a multi-line block scalar ('- |' / '- >'),
+        // spanning subsequent indented lines. one camlValTxt token, consumed whole.
+        if (code === codes.greaterThan || code === codes.verticalBar) {
+          effects.enter(CamlToken.camlValTxt as any);
+          return consumeMultiLineIndicator(code);
+        }
+        effects.enter(CamlToken.camlValTxt as any);
+        return consumeValue(code);
+      }
+      // position 0: require a bullet char (-*+)
+      if (cursorListBulletMarker === 0) {
+        if (!markdownBullet(code)) { return nok(code); }
+        effects.enter(CamlToken.camlListBullet as any);
+        effects.consume(code);
+        cursorListBulletMarker++;
+        return consumeListBullet;
+      }
+      // position 1: require EXACTLY one space after the bullet char
+      if (!markdownSpace(code)) { return nok(code); }
+      cursorListBulletMarker++;
+      effects.consume(code);
+      return consumeListBullet;
+    }
+
+    // one mkdn-list item value: runs to the line ending / eof (one camlValTxt token).
+    function consumeValue (code: Code): State | void {
+      // end
+      if (markdownLineEnding(code) || (code === codes.eof)) {
+        if (!hasValue) { return nok(code); }
+        effects.exit(CamlToken.camlValTxt as any);
+        return ok(code);
+      }
+      // invalid
+      if ((code === null) || !RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
+        return nok(code);
+      }
+      // reject typed wikilinks
+      if (closeBracketCount >= 2
+        && code !== codes.rightSquareBracket
+        && code !== codes.comma
+        && !markdownSpace(code)
+      ) {
+        return nok(code);
+      }
+      if (code === codes.rightSquareBracket) {
+        closeBracketCount++;
+      } else if (!markdownSpace(code)) {
+        closeBracketCount = 0;
+      }
+      if (code === codes.leftSquareBracket) {
+        bracketDepth++;
+      } else if (code === codes.rightSquareBracket && bracketDepth > 0) {
+        bracketDepth--;
+      }
+      if (code === codes.verticalBar && bracketDepth >= 2) {
+        return nok(code);
+      }
+      // continue
+      if (!markdownLineEndingOrSpace(code)) {
+        hasValue = true;
+        if (codes.quotationMark === code) {
+          inDoubleQuote = !inDoubleQuote;
+        }
+        if (codes.apostrophe === code) {
+          inSingleQuote = !inSingleQuote;
+        }
+      }
+      effects.consume(code);
+      return consumeValue;
+    }
+
+    // multi-line block scalar as a mkdn-list item value: consume the indicator
+    // (>, |, >-, >+, |-, |+) then the following indented/blank lines as ONE
+    // camlValTxt token (spanning lines within this single continuation run).
+    function consumeMultiLineIndicator (code: Code): State | void {
+      if (code === codes.greaterThan || code === codes.verticalBar) {
+        effects.consume(code);
+        return consumeMultiLineIndicatorSuffix;
+      }
+      return nok(code);
+    }
+
+    function consumeMultiLineIndicatorSuffix (code: Code): State | void {
+      if (code === codes.dash || code === codes.plusSign) {
+        effects.consume(code);
+        return consumeMultiLineExpectNewline;
+      }
+      if (markdownLineEnding(code)) {
+        return consumeMultiLineExpectNewline(code);
+      }
+      return nok(code);
+    }
+
+    function consumeMultiLineExpectNewline (code: Code): State | void {
+      if (markdownLineEnding(code)) {
+        hasValue = true;
+        return consumeMultiLineAtLineEnding(code);
+      }
+      return nok(code);
+    }
+
+    function consumeMultiLineAtLineEnding (code: Code): State | void {
+      if (markdownLineEnding(code) || code === codes.eof) {
+        return effects.attempt(
+          { partial: true, tokenize: consumeMultiLineLineEnding as any, },
+          consumeMultiLineContentRest,
+          consumeMultiLineDone,
+        )(code);
+      }
+      return consumeMultiLineDone(code);
+    }
+
+    function consumeMultiLineContentRest (code: Code): State | void {
+      if (markdownLineEnding(code) || code === codes.eof) {
+        return consumeMultiLineAtLineEnding(code);
+      }
+      effects.consume(code);
+      return consumeMultiLineContentRest;
+    }
+
+    function consumeMultiLineDone (code: Code): State | void {
+      effects.exit(CamlToken.camlValTxt as any);
       return ok(code);
     }
   }
 
   // partial tokenizers
 
-  function bulletLookahead(this: Tokenizer, effects: Effects, ok: State, nok: State): State {
+  // non-consuming lookahead: is the NEXT line a '- ' mkdn-list item? (used by open to
+  // disambiguate a bare `key::` from a paragraph/blockquote/thematic-break.)
+  function lookaheadListItem (this: Tokenizer, effects: Effects, ok: State, nok: State): State {
     return start;
 
-    // function start (code: Code): State | void {
-    //   self._gfmTableDynamicInterruptHack = true;
+    function start (code: Code): State | void {
+      if (!markdownLineEnding(code)) { return nok(code); }
+      effects.enter(UnifiedTypeToken.lineEnding);
+      effects.consume(code);
+      effects.exit(UnifiedTypeToken.lineEnding);
+      return prefix;
+    }
 
-    //   effects.check(
-    //     self.parser.constructs.flow,
-    //     function (code) {
-    //       self._gfmTableDynamicInterruptHack = false;
-    //       return nok(code);
-    //     },
-    //     function (code) {
-    //       self._gfmTableDynamicInterruptHack = false;
-    //       return isBullet(code);
-    //     }
-    //   )(code);
-    // };
+    function prefix (code: Code): State | void {
+      return factorySpace(effects, atBullet, UnifiedTypeToken.linePrefix)(code);
+    }
 
-    function start(code: Code) {
-      if (markdownBullet(code)) {
-        return ok(code);
-      }
+    function atBullet (code: Code): State | void {
+      if (!markdownBullet(code)) { return nok(code); }
+      effects.enter(UnifiedTypeToken.data);
+      effects.consume(code);
+      effects.exit(UnifiedTypeToken.data);
+      return afterBullet;
+    }
+
+    function afterBullet (code: Code): State | void {
+      // bullet must be followed by a single space (conformance with RGX.MARKER.BULLET)
+      if (markdownSpace(code)) { return ok(code); }
       return nok(code);
     }
   }
@@ -507,14 +635,14 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
 
     function start (code: Code): State | void {
       if (!markdownLineEnding(code)) { return nok(code); }
-      effects.enter(UnifiedTypeToken.lineEnding);
+      effects.enter(camlValLineEnding as any);
       effects.consume(code);
-      effects.exit(UnifiedTypeToken.lineEnding);
+      effects.exit(camlValLineEnding as any);
       return checkNext;
     }
 
     function checkNext (code: Code): State | void {
-      // blank line (another newline) — continue multi-line block (trailing newline for chomping)
+      // blank line (another newline) — continue multi-line block
       if (markdownLineEnding(code)) {
         return ok(code);
       }
@@ -522,40 +650,12 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       if (markdownSpace(code)) {
         return ok(code);
       }
-      // EOF: include this newline in the token (trailing newline for folded mode)
+      // EOF: include this newline in the token
       if (code === codes.eof) {
         return ok(code);
       }
       // non-indented, non-blank line — end multi-line block
       return nok(code);
     }
-  }
-
-  function consumeMkdnListLineEnding(this: Tokenizer, effects: Effects, ok: State, nok: State): State {
-    return start;
-
-    function start (code: Code): State | void {
-      if (!markdownLineEnding(code)) { return nok(code); }
-      effects.enter(CamlToken.listLineEnding as any);
-      effects.consume(code);
-      effects.exit(CamlToken.listLineEnding as any);
-      return prefix;
-    }
-
-    function prefix (code: Code): State | void {
-      return factorySpace(effects, effects.check(
-        { partial: true, tokenize: bulletLookahead as any, },
-        // isBullet,
-        ok,
-        nok,
-      ), UnifiedTypeToken.linePrefix)(code);
-    }
-
-    // function isBullet(code: Code) {
-    //   if (markdownBullet(code)) {
-    //     return ok(code);
-    //   }
-    //   return nok(code);
-    // }
   }
 });
