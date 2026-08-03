@@ -14,7 +14,6 @@ export interface OptCssNames {
 
 export interface OptAttr {
   render: boolean;
-  title: string;
 }
 
 export interface OptToMarkdown {
@@ -44,14 +43,12 @@ export interface CamlOptions {
 export interface ReqSyntaxOpts {
   attrs: {
     render: boolean;
-    title: string;
   };
 }
 
 export interface ReqHtmlOpts {
   attrs: {
     render: boolean;
-    title: string;
   };
   cssNames: OptCssNames;
 }

@@ -76,15 +76,6 @@ Which in turn will generate the following `attrbox` node:
   },
   "children": [
     {
-      "type": "attrbox-title",
-      "data": {
-        "hName": "span",
-        "hProperties": {
-          "className": ["attrbox-title"],
-        },
-      }
-    },
-    {
       "type": "attrbox-list",
       "children": [{
           "type": "attr-key",
@@ -125,12 +116,10 @@ For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree
 let opts = {
   attrs: {
     render: boolean;
-    title: string;
   },
   cssNames: {
     attr: string;
     attrbox: string;
-    attrboxTitle: string;
     // [[wikilinks]]-related
     invalid: string;
     valid: string;
@@ -152,10 +141,6 @@ A boolean property that toggles parsing and rendering wikiattrs on/off.
 
 A boolean property that toggles rendering wikiattrs on/off. This is useful in the scenario where wikiattrs are used for metadata and not for display purposes; like a yaml-stand-in.
 
-#### `attrs.title`
-
-A string to be rendered in the wikiattrs' attrbox.
-
 #### `cssNames`
 
 CSS classnames may be overridden here.
@@ -175,7 +160,3 @@ Classname for invalid wikiattrs. Default is `invalid`.
 #### `cssNames.attrbox`
 
 Classname for the wikiattr attrbox. Default is `attrbox`.
-
-#### `cssNames.attrboxTitle`
-
-Classname for the wikiattr attrbox title. Default is `attrbox-title`.

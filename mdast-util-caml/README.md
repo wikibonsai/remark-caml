@@ -79,15 +79,6 @@ Data nodes like this are then extracted after render, are merged, and a single a
   },
   "children": [
     {
-      "type": "attrbox-title",
-      "data": {
-        "hName": "span",
-        "hProperties": {
-          "className": ["attrbox-title"],
-        },
-      }
-    },
-    {
       "type": "attrbox-list",
       "children": [{
           "type": "attr-key",
@@ -128,11 +119,9 @@ For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree
 let opts = {
   attrs: {
     render: boolean;
-    title: string;
     cssNames: {
       attr: string;
       attrbox: string;
-      attrboxTitle: string;
       // [[wikiattrs]]-related
       invalid: string;
       wiki: string;

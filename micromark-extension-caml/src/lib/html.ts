@@ -25,7 +25,6 @@ const defaultCssNames: OptCssNames = {
 
 const defaultAttrs = {
   render: true,
-  title: 'Attributes',
 };
 
 // Default wiki-value resolvers, DUPLICATED from micromark-extension-wikirefs so

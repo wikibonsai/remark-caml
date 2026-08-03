@@ -41,12 +41,10 @@ While data is extracted and stored in data tokens, no HTML is generated at the `
 let opts = {
   attrs: {
     render: boolean;
-    title: string;
   },
   cssNames: {
     attr: string;
     attrbox: string;
-    attrboxTitle: string;
     // [[wikilinks]]-related
     invalid: string;
     valid: string;

@@ -7,7 +7,6 @@ import type {
 import type {
   AttrBoxNode,
   AttrBoxDataNode,
-  AttrBoxTitleNode,
   AttrBoxListNode,
   AttrKeyNode,
   AttrValNode,
@@ -21,7 +20,6 @@ import { selectAll } from 'unist-util-select';
 interface ReqOpts {
   attrs: {
     render: boolean;
-    title: string;
   };
   cssNames: OptCssNames;
 }
@@ -31,7 +29,6 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
   const defaults: ReqOpts = {
     attrs: {
       render: true,
-      title: 'Attributes',
     },
     cssNames: {
       attr: 'attr',
@@ -72,7 +69,6 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
 // html properties are meant to build an element like this:
 // 
 // <aside class='attrbox'>
-//  <span class='attrbox-title'>Attributes</span>
 //    <dl>
 //      <dt>key</dt>
 //        <dd><span class='attr type key'>val a</span></dd>
@@ -89,7 +85,7 @@ export function buildAttrBox(
   // init
   const attrbox: AttrBoxNode = {
     type: 'attrbox',
-    children: [] as (AttrBoxTitleNode | AttrBoxListNode)[],
+    children: [] as AttrBoxListNode[],
     data: {
       items: {} as AttrData,
       hName: 'aside',
