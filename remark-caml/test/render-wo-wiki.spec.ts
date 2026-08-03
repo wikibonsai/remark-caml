@@ -8,12 +8,12 @@ import rehypeStringify from 'rehype-stringify';
 import { remarkCaml } from '../src';
 import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
 
-import { camlCases, camlWithoutWikiRefsCases } from 'caml-spec';
+import { camlCases, camlWikiNoParseCases } from 'caml-spec';
 
 import { run } from './setup';
 
 
-// caml ALONE — no wikirefs. Runs camlCases (primitives → attrbox) + camlWithoutWikiRefsCases
+// caml ALONE — no wikirefs. Runs camlCases (primitives → attrbox) + camlWikiNoParseCases
 // (wiki values → plain string spans showing the literal [[fname]], since caml does not
 // resolve wikirefs). Shares its render setup with render-w-wiki via ./setup.
 
@@ -22,7 +22,7 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
   describe('render; mkdn -> html', () => {
 
     run('camlCases', camlCases);
-    run('wiki attrs as string spans (no wikirefs)', camlWithoutWikiRefsCases);
+    run('wiki attrs as string spans (no wikirefs)', camlWikiNoParseCases);
 
   });
 

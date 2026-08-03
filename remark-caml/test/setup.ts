@@ -20,7 +20,7 @@ import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
 // it via the `wikiExt` param, so caml's suite stays loadable when the optional wikirefs
 // sibling isn't installed — the dual spec is then excluded via .mocharc.cjs.
 
-// a minimal case shape (camlCases / camlWithoutWikiRefsCases / wikiAttrCases all match).
+// a minimal case shape (camlCases / camlWikiNoParseCases / wikiAttrCases all match).
 export interface RenderCase {
   descr: string;
   mkdn: string;
