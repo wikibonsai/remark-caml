@@ -1517,13 +1517,6 @@ caml-mkdn@^0.0.10:
   dependencies:
     escape-mkdn "^0.0.3"
 
-caml-mkdn@^0.0.7:
-  version "0.0.7"
-  resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.7.tgz#705ccc1cab7d8d34716840e395cafcf6168ed8a2"
-  integrity sha512-wzZAAhoUhbHwPZklzQnrW3caW+4iphCBBtjizkOzr6mU+x3Z+wGK6MgrhRNqN9tvWdTnAzxSpVW2Hpp/2ESWTw==
-  dependencies:
-    escape-mkdn "^0.0.3"
-
 caniuse-lite@^1.0.30001317, caniuse-lite@^1.0.30001328:
   version "1.0.30001464"
   resolved "https://registry.yarnpkg.com/caniuse-lite/-/caniuse-lite-1.0.30001464.tgz#888922718df48ce5e33dcfe1a2af7d42676c5eb7"
@@ -2379,11 +2372,6 @@ locate-path@^6.0.0:
   dependencies:
     p-locate "^5.0.0"
 
-lodash-es@^4.17.21:
-  version "4.18.1"
-  resolved "https://registry.yarnpkg.com/lodash-es/-/lodash-es-4.18.1.tgz#b962eeb80d9d983a900bf342961fb7418ca10b1d"
-  integrity sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==
-
 lodash.debounce@^4.0.8:
   version "4.0.8"
   resolved "https://registry.yarnpkg.com/lodash.debounce/-/lodash.debounce-4.0.8.tgz#82d79bff30a67c4005ffd5e2515300ad9ca4d7af"
@@ -2490,18 +2478,18 @@ mdast-util-to-string@^3.0.0, mdast-util-to-string@^3.1.0:
   dependencies:
     "@types/mdast" "^3.0.0"
 
-mdast-util-wikirefs@^0.0.9-md:
-  version "0.0.9-md"
-  resolved "https://registry.yarnpkg.com/mdast-util-wikirefs/-/mdast-util-wikirefs-0.0.9-md.tgz#c43d61ba36be7335ee08a73dc7eb2fb2a06b0b91"
-  integrity sha512-UbjMgv+LXPSzgc9dK5FXpAedV8DleJZZPKhcdvNdMLIp/bJk/I4EKwFr492tfGj1lV7zmTHJ8Bq6JYbGP0zmYg==
+mdast-util-wikirefs@^0.0.10-md:
+  version "0.0.10-md"
+  resolved "https://registry.yarnpkg.com/mdast-util-wikirefs/-/mdast-util-wikirefs-0.0.10-md.tgz#9fa658794e1618e26413d13b2d66b7d94aac3a4b"
+  integrity sha512-IVU5exfu0W42CSMsdDYTyU8UOyhnSU+4K4sTJx2EEN+uHkvlJ/a9aQfZaAIBbby4hnxG7Q9TxaF1iyYdhv79Ww==
   dependencies:
-    lodash-es "^4.17.21"
+    defu "^6.1.7"
     mdast-util-from-markdown "^1.3.0"
     mdast-util-to-markdown "^1.5.0"
-    micromark-extension-wikirefs "^0.0.8-mm"
+    micromark-extension-wikirefs "^0.0.9-mm"
     micromark-util-types "^1.0.2"
     unist-util-select "^5.0.0"
-    wikirefs "^0.0.9"
+    wikirefs "^0.0.12"
 
 meow@^6.1.1:
   version "6.1.1"
@@ -2547,12 +2535,12 @@ micromark-core-commonmark@^1.0.1:
     micromark-util-types "^1.0.1"
     uvu "^0.5.0"
 
-micromark-extension-caml@^0.0.10-mm:
-  version "0.0.10-mm"
-  resolved "https://registry.yarnpkg.com/micromark-extension-caml/-/micromark-extension-caml-0.0.10-mm.tgz#7e0a0e59a17b578c8decdc06449b30b37ca86211"
-  integrity sha512-3p4Eqvf1IXainG3g892edQJ15nCMg3tw8aSI2Mnn8ZcnlyPm1DmLGftUVLsj9iSPrnN2dI3hvBri1BvyT1Wr0g==
+micromark-extension-caml@^0.0.11-mm:
+  version "0.0.11-mm"
+  resolved "https://registry.yarnpkg.com/micromark-extension-caml/-/micromark-extension-caml-0.0.11-mm.tgz#cf8f84af06ea1b327f5a2f9b9588938908f6cb7b"
+  integrity sha512-fXvde6MwOevoEI5zhbMwb7ca968C7sFH7mowcoIrfvW+7wwuz5qTFXEqYoW/XVTW12B4tN2Cg+0F0mcn+iNCtw==
   dependencies:
-    caml-mkdn "^0.0.7"
+    caml-mkdn "^0.0.10"
     micromark-factory-space "^1.0.0"
     micromark-util-character "^1.1.0"
     micromark-util-chunked "^1.0.0"
@@ -2560,12 +2548,12 @@ micromark-extension-caml@^0.0.10-mm:
     micromark-util-types "^1.0.2"
     uvu "^0.5.6"
 
-micromark-extension-wikirefs@^0.0.8-mm:
-  version "0.0.8-mm"
-  resolved "https://registry.yarnpkg.com/micromark-extension-wikirefs/-/micromark-extension-wikirefs-0.0.8-mm.tgz#8c9fb188298e85a65ff7cbf8b547aa245f92d0dd"
-  integrity sha512-0Frzarf/lmlrfX9cxOK4fcRWCtoMNz63iKWijYikiZ/4ALzi5VQQ/jOxQKKr4CHYJJPJ0MDeTyvmsdLiHtiKmg==
+micromark-extension-wikirefs@^0.0.9-mm:
+  version "0.0.9-mm"
+  resolved "https://registry.yarnpkg.com/micromark-extension-wikirefs/-/micromark-extension-wikirefs-0.0.9-mm.tgz#59ebb412308c48d57acf452a56375a29372e664f"
+  integrity sha512-9lXR24grjqulOhNFiAAKyB2lS3LltXXxhRmli95hRQ7UCnAMAvWCA82LoVI3Dla8u2jxB6tB1N1jEy2G1NvziA==
   dependencies:
-    lodash-es "^4.17.21"
+    defu "^6.1.7"
     micromark-factory-space "^1.0.0"
     micromark-util-character "^1.1.0"
     micromark-util-chunked "^1.0.0"
@@ -2573,7 +2561,7 @@ micromark-extension-wikirefs@^0.0.8-mm:
     micromark-util-symbol "^1.0.1"
     micromark-util-types "^1.0.2"
     uvu "^0.5.6"
-    wikirefs "^0.0.9"
+    wikirefs "^0.0.12"
 
 micromark-factory-destination@^1.0.0:
   version "1.0.0"
@@ -3556,10 +3544,10 @@ wikirefs-spec@^0.0.8-spec:
   resolved "https://registry.yarnpkg.com/wikirefs-spec/-/wikirefs-spec-0.0.8-spec.tgz#049a782a489fd8d9b16afa748b6c90a6a3279053"
   integrity sha512-3fLrm0UF8s7R7Fz38ZVUx1yVx57HA/qcXFprW2D9VcSod7qvjGq4mdPiDG6nhBVhJqaESa39tB0k6YzD4ao6dA==
 
-wikirefs@^0.0.9:
-  version "0.0.9"
-  resolved "https://registry.yarnpkg.com/wikirefs/-/wikirefs-0.0.9.tgz#0f3b1a06a9e6046c43a0cd252cad4ba5e64cff73"
-  integrity sha512-Bagba4LcoUn64jfL2eoErsactnRi2qD1a55dYlVdqgv+43JKGJVZLtc9/mgV2TRTRA1l9QtKn/cf/DTSGclXRg==
+wikirefs@^0.0.12:
+  version "0.0.12"
+  resolved "https://registry.yarnpkg.com/wikirefs/-/wikirefs-0.0.12.tgz#00d9cb918bb46c2f4b97f84b420812589bfd279a"
+  integrity sha512-duHXN5iw9w7ao2a1SyRMBExtI5Sh2UF8GfASJ6FzlqcBqm5kSY8Z740nvrTGiPav9OxUDCaFdYfAlxBjnCU78w==
   dependencies:
     escape-mkdn "^0.0.3"
 
