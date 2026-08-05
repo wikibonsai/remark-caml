@@ -1,7 +1,7 @@
 {
   "name": "remark-caml",
   "private": false,
-  "version": "0.0.10-rm",
+  "version": "0.0.11-rm",
   "description": "A remark plugin for caml (semantic) attributes in markdown.",
   "license": "GPL-3.0",
   "author": {
