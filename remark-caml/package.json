@@ -31,9 +31,9 @@
     "dev:fix-links": "yarn link micromark-extension-caml mdast-util-caml"
   },
   "dependencies": {
-    "caml-mkdn": "^0.0.9",
-    "mdast-util-caml": "^0.0.15-md",
-    "micromark-extension-caml": "^0.0.10-mm"
+    "caml-mkdn": "^0.0.10",
+    "mdast-util-caml": "^0.0.16-md",
+    "micromark-extension-caml": "^0.0.11-mm"
   },
   "devDependencies": {
     "@babel/core": "^7.19.3",
@@ -47,7 +47,7 @@
     "@types/unist": "^2.0.6",
     "@typescript-eslint/eslint-plugin": "^5.43.0",
     "@typescript-eslint/parser": "^5.43.0",
-    "caml-spec": "^0.0.6-spec",
+    "caml-spec": "^0.0.7-spec",
     "defu": "^6.1.7",
     "del-cli": "^3.0.1",
     "eslint": "^8.27.0",
@@ -63,7 +63,7 @@
     "ts-node": "^10.9.1",
     "typescript": "4.7.4",
     "remark-wikirefs": "^0.0.11-rm",
-    "wikirefs-spec": "^0.0.6-spec"
+    "wikirefs-spec": "^0.0.8-spec"
   },
   "keywords": [
     "attribute",
