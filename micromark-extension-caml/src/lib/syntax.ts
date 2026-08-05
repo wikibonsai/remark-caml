@@ -21,7 +21,7 @@ import {
 } from 'micromark-util-character';
 import { factorySpace } from 'micromark-factory-space';
 
-import { RGX, CONST } from 'caml-mkdn';
+import * as caml from 'caml-mkdn';
 
 import {
   markdownBullet,
@@ -32,8 +32,8 @@ import {
 // markers inherited from caml-mkdn (the single source of truth), consumed char-by-char
 // via `.charCodeAt()` / `.length` — mirrors micromark-extension-wikirefs' use of
 // `wikirefs.CONST.MARKER.PREFIX` / `.TYPE`.
-const keyPrefixMarker: string = CONST.MARKER.KEY_PRFX;
-const keyMarker: string = CONST.MARKER.COL;
+const keyPrefixMarker: string = caml.CONST.MARKER.KEY_PRFX;
+const keyMarker: string = caml.CONST.MARKER.COL;
 
 // internal line endings inside a multi-line block scalar. NOT `types.lineEnding`:
 // the default html compiler renders `lineEnding` as a literal '\n', which would leak
@@ -174,7 +174,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         return consumeKeyPrefixMarker(code);
       }
       // w/out prefix
-      if ((code !== null) && RGX.VALID_CHARS.KEY.test(String.fromCharCode(code))) {
+      if ((code !== null) && caml.RGX.VALID_CHARS.KEY.test(String.fromCharCode(code))) {
         effects.enter(CamlToken.camlKeyTxt as any);
         return consumeKeyTxt(code);
       }
@@ -211,7 +211,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       if (markdownLineEnding(code) || code === codes.eof) {
         return nok(code);
       }
-      if (!RGX.VALID_CHARS.KEY.test(String.fromCharCode(code))) {
+      if (!caml.RGX.VALID_CHARS.KEY.test(String.fromCharCode(code))) {
         return nok(code);
       }
       // continue
@@ -271,7 +271,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         return consumeMultiLineIndicator(code);
       }
       // single / first comma
-      if ((code !== null) && RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
+      if ((code !== null) && caml.RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         isListComma = true;
         effects.enter(CamlToken.camlValTxt as any);
         return consumeValue(code);
@@ -306,7 +306,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         return done(code);
       }
       // multi-line indicators in comma lists are treated as literal values
-      if ((code !== null) && RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
+      if ((code !== null) && caml.RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         if (!inListComma) { return nok(code); }
         effects.enter(CamlToken.camlValTxt as any);
         return consumeValue(code);
@@ -331,7 +331,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         return done(code);
       }
       // invalid
-      if ((code === null) || !RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
+      if ((code === null) || !caml.RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         return nok(code);
       }
       // reject typed wikilinks: content after ']]' means this is a
@@ -503,7 +503,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         return ok(code);
       }
       // invalid
-      if ((code === null) || !RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
+      if ((code === null) || !caml.RGX.VALID_CHARS.VAL.test(String.fromCharCode(code))) {
         return nok(code);
       }
       // reject typed wikilinks
