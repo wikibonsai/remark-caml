@@ -1510,6 +1510,13 @@ camelcase@^6.0.0:
   resolved "https://registry.yarnpkg.com/camelcase/-/camelcase-6.3.0.tgz#5685b95eb209ac9c0c177467778c9c84df58ba9a"
   integrity sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==
 
+caml-mkdn@^0.0.10:
+  version "0.0.10"
+  resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.10.tgz#272980052451b5ef70fac774bc4fbc599848a6a2"
+  integrity sha512-JV/muD93Ac0hbfjTT9/A/XGSnk8RB6wqC1B9I3ANXrpZNdBhcbs2uFLxfoMDnbiKxkSTbiujSbzkiHTFdC7rSQ==
+  dependencies:
+    escape-mkdn "^0.0.3"
+
 caml-mkdn@^0.0.7:
   version "0.0.7"
   resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.7.tgz#705ccc1cab7d8d34716840e395cafcf6168ed8a2"
@@ -2372,6 +2379,11 @@ locate-path@^6.0.0:
   dependencies:
     p-locate "^5.0.0"
 
+lodash-es@^4.17.21:
+  version "4.18.1"
+  resolved "https://registry.yarnpkg.com/lodash-es/-/lodash-es-4.18.1.tgz#b962eeb80d9d983a900bf342961fb7418ca10b1d"
+  integrity sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==
+
 lodash.debounce@^4.0.8:
   version "4.0.8"
   resolved "https://registry.yarnpkg.com/lodash.debounce/-/lodash.debounce-4.0.8.tgz#82d79bff30a67c4005ffd5e2515300ad9ca4d7af"
@@ -2478,6 +2490,19 @@ mdast-util-to-string@^3.0.0, mdast-util-to-string@^3.1.0:
   dependencies:
     "@types/mdast" "^3.0.0"
 
+mdast-util-wikirefs@^0.0.9-md:
+  version "0.0.9-md"
+  resolved "https://registry.yarnpkg.com/mdast-util-wikirefs/-/mdast-util-wikirefs-0.0.9-md.tgz#c43d61ba36be7335ee08a73dc7eb2fb2a06b0b91"
+  integrity sha512-UbjMgv+LXPSzgc9dK5FXpAedV8DleJZZPKhcdvNdMLIp/bJk/I4EKwFr492tfGj1lV7zmTHJ8Bq6JYbGP0zmYg==
+  dependencies:
+    lodash-es "^4.17.21"
+    mdast-util-from-markdown "^1.3.0"
+    mdast-util-to-markdown "^1.5.0"
+    micromark-extension-wikirefs "^0.0.8-mm"
+    micromark-util-types "^1.0.2"
+    unist-util-select "^5.0.0"
+    wikirefs "^0.0.9"
+
 meow@^6.1.1:
   version "6.1.1"
   resolved "https://registry.yarnpkg.com/meow/-/meow-6.1.1.tgz#1ad64c4b76b2a24dfb2f635fddcadf320d251467"
@@ -2534,6 +2559,21 @@ micromark-extension-caml@^0.0.10-mm:
     micromark-util-symbol "^1.0.1"
     micromark-util-types "^1.0.2"
     uvu "^0.5.6"
+
+micromark-extension-wikirefs@^0.0.8-mm:
+  version "0.0.8-mm"
+  resolved "https://registry.yarnpkg.com/micromark-extension-wikirefs/-/micromark-extension-wikirefs-0.0.8-mm.tgz#8c9fb188298e85a65ff7cbf8b547aa245f92d0dd"
+  integrity sha512-0Frzarf/lmlrfX9cxOK4fcRWCtoMNz63iKWijYikiZ/4ALzi5VQQ/jOxQKKr4CHYJJPJ0MDeTyvmsdLiHtiKmg==
+  dependencies:
+    lodash-es "^4.17.21"
+    micromark-factory-space "^1.0.0"
+    micromark-util-character "^1.1.0"
+    micromark-util-chunked "^1.0.0"
+    micromark-util-combine-extensions "^1.0.0"
+    micromark-util-symbol "^1.0.1"
+    micromark-util-types "^1.0.2"
+    uvu "^0.5.6"
+    wikirefs "^0.0.9"
 
 micromark-factory-destination@^1.0.0:
   version "1.0.0"
@@ -3510,6 +3550,18 @@ which@^2.0.1:
   integrity sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==
   dependencies:
     isexe "^2.0.0"
+
+wikirefs-spec@^0.0.8-spec:
+  version "0.0.8-spec"
+  resolved "https://registry.yarnpkg.com/wikirefs-spec/-/wikirefs-spec-0.0.8-spec.tgz#049a782a489fd8d9b16afa748b6c90a6a3279053"
+  integrity sha512-3fLrm0UF8s7R7Fz38ZVUx1yVx57HA/qcXFprW2D9VcSod7qvjGq4mdPiDG6nhBVhJqaESa39tB0k6YzD4ao6dA==
+
+wikirefs@^0.0.9:
+  version "0.0.9"
+  resolved "https://registry.yarnpkg.com/wikirefs/-/wikirefs-0.0.9.tgz#0f3b1a06a9e6046c43a0cd252cad4ba5e64cff73"
+  integrity sha512-Bagba4LcoUn64jfL2eoErsactnRi2qD1a55dYlVdqgv+43JKGJVZLtc9/mgV2TRTRA1l9QtKn/cf/DTSGclXRg==
+  dependencies:
+    escape-mkdn "^0.0.3"
 
 word-wrap@^1.2.3:
   version "1.2.3"

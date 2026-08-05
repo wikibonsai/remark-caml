@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { CamlToken } from '../../micromark-extension-caml/src/util/const';
 import { fromMarkdownCaml, toMarkdownCaml } from '../src';
+
 
 describe('cross-module', () => {
 

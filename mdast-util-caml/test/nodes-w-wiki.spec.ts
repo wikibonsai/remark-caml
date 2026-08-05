@@ -23,7 +23,7 @@ import { fromMarkdownCaml } from '../src';
 // transformer), authoritatively covered in remark-wikirefs's render-w-caml. So these
 // tests assert coexistence + resolved data, not the flip.
 
-describe('mdast-util-caml: caml + wikirefs (co-registered)', () => {
+describe('caml + wikirefs (co-registered)', () => {
 
   const opts: any = makeMockOptsForRenderOnly();
 

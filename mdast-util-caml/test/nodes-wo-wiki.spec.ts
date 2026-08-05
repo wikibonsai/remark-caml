@@ -118,7 +118,7 @@ function runInitAttrBox(contextMsg: string, tests: TestCaseMdastBuilder[]): void
 // caml mdast extension ALONE (no wikirefs). node-shape (mkdn -> mdast), roundtrip
 // (mdast -> mkdn), attrbox builder, + the wiki-value-as-string-span regression. The
 // co-registered coexistence tests live in nodes-w-wiki.spec.ts.
-describe('mdast-util-caml: caml alone (no wikirefs)', () => {
+describe('caml alone (no wikirefs)', () => {
 
   // beforeEach(() => {
   //   mockOpts = makeMockOptsForRenderOnly();
