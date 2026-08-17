@@ -1,6 +1,7 @@
 import { ok as assert } from 'uvu/assert';
 import type { CamlValData } from 'caml-mkdn';
 import { resolve } from 'caml-mkdn';
+import * as CAML from 'caml-mkdn';
 import { CompileContext } from 'micromark-util-types';
 import { Token } from 'micromark/lib/create-tokenizer';
 
@@ -102,10 +103,11 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
     this.raw('<dl>\n');
     for (const key of keys) {
       this.raw('<div class="' + cssNames.attrItem + '">\n');
-      this.raw('<dt>' + key + '</dt>\n');
+      // the key's class rides the dt (key__<slug> -- caml-mkdn's composer owns
+      // the contract); value spans/anchors carry structure + type only.
+      this.raw('<dt class="' + CAML.keyCssClass(key) + '">' + key + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
-        const keySlug = key.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers
         // (or the DUPLICATED defaults above). this <a> intentionally DUPLICATES the
         // anchor micromark-extension-wikirefs would build, so this extension stays
@@ -118,7 +120,8 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
           const text: string = resolveHtmlText(fname) || fname;
           const doctype: string = resolveDocType ? (resolveDocType(fname) || '') : '';
           if (href) {
-            const classes: string[] = [cssNames.attr, cssNames.wiki, cssNames.reftype + keySlug];
+            // NO reftype__/key__ on the anchor: the key's class lives on the <dt>
+            const classes: string[] = [cssNames.attr, cssNames.wiki];
             if (doctype.length > 0) {
               classes.push(cssNames.doctype + doctype.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''));
             }
@@ -136,8 +139,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
         const htmlText = displayText.replace(/\n/g, '<br>');
         this.raw('<dd><span class="'
           + cssNames.attr + ' '
-          + item.type + ' '
-          + keySlug
+          + item.type
           + '">' + htmlText + '</span></dd>\n');
       }
       this.raw('</div>\n');

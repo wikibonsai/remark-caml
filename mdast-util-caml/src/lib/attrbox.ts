@@ -15,6 +15,7 @@ import type {
 import { defu } from 'defu';
 import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
+import * as CAML from 'caml-mkdn';
 
 // required options
 interface ReqOpts {
@@ -141,13 +142,18 @@ export function addAttrKey(
   fullOpts: ReqOpts,
 ): void {
   const keyTxt: string | undefined = key ? key.trim() : undefined;
+  // the key's class rides the dt (key__<slug> -- caml-mkdn's composer owns the
+  // contract); value spans carry structure + type only. See caml-spec.
   const keyNode: AttrKeyNode = {
     type: 'attr-key',
     children: [{
       type: 'text',
       value: keyTxt ? keyTxt : 'key error',
     }],
-    data: { hName: 'dt' },
+    data: {
+      hName: 'dt',
+      hProperties: keyTxt ? { className: [CAML.keyCssClass(keyTxt)] } : undefined,
+    },
   };
   // add to parent (attr-group div or attrbox-list)
   parent.children.push(keyNode);
@@ -192,10 +198,10 @@ export function addAttrVal(
         data: {
           hName: 'span',
           hProperties: {
+            // structure + value type only -- the raw key's class lives on the dt
             className: [
               fullOpts.cssNames.attr,
               val.type ? val.type.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '') : 'valtype-error',
-              key ? key.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '') : 'key-error',
             ],
           },
           ...(hChildren ? { hChildren } : {}),
@@ -218,8 +224,8 @@ export function addWikiAttrString(
   filename: string,
   fullOpts: any,
 ): void {
-  const slug = (s: string): string => s.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
   const cssNames: any = fullOpts.cssNames;
+  // structure + type only -- the key's class lives on the dt (key__<slug>)
   const wikiNode: any = {
     type: 'wikiattr',
     children: [{ type: 'text', value: '[[' + filename + ']]' }],
@@ -229,7 +235,6 @@ export function addWikiAttrString(
         className: [
           cssNames.attr,
           'string',
-          attrtype ? slug(attrtype) : 'attrtype-error',
         ],
       },
     },

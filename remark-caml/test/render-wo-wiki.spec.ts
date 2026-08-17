@@ -40,7 +40,7 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
     it('renders a wiki attr value as a plain string span', () => {
       const html: string = render(':attrtype::[[fname-a]]\n');
       assert.ok(
-        html.includes('<span class="attr string attrtype">[[fname-a]]</span>'),
+        html.includes('<span class="attr string">[[fname-a]]</span>'),
         `expected a wiki string span, got:\n${html}`,
       );
       assert.ok(!/href=/.test(html), `expected no href, got:\n${html}`);
@@ -55,7 +55,7 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
         .use(rehypeStringify);
       const html: string = String(processor.processSync(':attrtype::[[fname-a]]\n'));
       assert.ok(
-        html.includes('<span class="attr string attrtype">[[fname-a]]</span>'),
+        html.includes('<span class="attr string">[[fname-a]]</span>'),
         `expected a wiki string span (resolvers ignored), got:\n${html}`,
       );
       assert.ok(!/href=/.test(html), 'no href even with resolvers');
@@ -71,11 +71,11 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
       const html1: string = String(processor1.processSync(':title::First Document\n'));
       const html2: string = String(processor2.processSync(':author::Jane Doe\n'));
 
-      assert.ok(html1.includes('<dt>title</dt>'), 'first output should contain "title" key');
+      assert.ok(html1.includes('<dt class="key__title">title</dt>'), 'first output should contain "title" key');
       assert.ok(html1.includes('First Document'), 'first output should contain "First Document"');
       assert.ok(!html1.includes('<dt>author</dt>'), 'first output should NOT contain "author" key');
 
-      assert.ok(html2.includes('<dt>author</dt>'), 'second output should contain "author" key');
+      assert.ok(html2.includes('<dt class="key__author">author</dt>'), 'second output should contain "author" key');
       assert.ok(html2.includes('Jane Doe'), 'second output should contain "Jane Doe"');
       assert.ok(!html2.includes('<dt>title</dt>'), 'second output should NOT contain "title" key');
     });

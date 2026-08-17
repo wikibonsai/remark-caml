@@ -28,7 +28,7 @@ export const singleNode: AttrBoxNode = {
           children: [
             {
               type: 'attr-key',
-              data: { hName: 'dt' },
+              data: { hName: 'dt', hProperties: { className: ['key__attrtype'] } },
               children: [{
                 type: 'text',
                 value: 'attrtype',
@@ -43,7 +43,7 @@ export const singleNode: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{
@@ -99,7 +99,7 @@ export const listNodes: AttrBoxNode = {
           children: [
             {
               type: 'attr-key',
-              data: { hName: 'dt' },
+              data: { hName: 'dt', hProperties: { className: ['key__attrtype'] } },
               children: [{
                 type: 'text',
                 value: 'attrtype',
@@ -114,7 +114,7 @@ export const listNodes: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{
@@ -133,7 +133,7 @@ export const listNodes: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{
@@ -152,7 +152,7 @@ export const listNodes: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{
@@ -209,7 +209,7 @@ export const mergedNodes: AttrBoxNode = {
           children: [
             {
               type: 'attr-key',
-              data: { hName: 'dt' },
+              data: { hName: 'dt', hProperties: { className: ['key__attrtype-1'] } },
               children: [{
                 type: 'text',
                 value: 'attrtype-1',
@@ -224,7 +224,7 @@ export const mergedNodes: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype-1'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{
@@ -243,7 +243,7 @@ export const mergedNodes: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype-1'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{
@@ -261,7 +261,7 @@ export const mergedNodes: AttrBoxNode = {
           children: [
             {
               type: 'attr-key',
-              data: { hName: 'dt' },
+              data: { hName: 'dt', hProperties: { className: ['key__attrtype-2'] } },
               children: [{
                 type: 'text',
                 value: 'attrtype-2',
@@ -276,7 +276,7 @@ export const mergedNodes: AttrBoxNode = {
                   data: {
                     hName: 'span',
                     hProperties: {
-                      className: ['attr', 'string', 'attrtype-2'],
+                      className: ['attr', 'string'],
                     },
                   },
                   children: [{

@@ -69,6 +69,8 @@ export interface AttrKeyNode extends Uni.Parent {
   children: any[]; // text node: https://github.com/syntax-tree/mdast#text
   data: {
     hName: 'dt';
+    // the key's class (key__<slug>) -- the dt wears the key's color
+    hProperties?: { className: string[] };
   }
 }
 

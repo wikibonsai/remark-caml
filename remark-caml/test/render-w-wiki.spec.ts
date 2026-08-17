@@ -31,7 +31,8 @@ describe('remark-caml: caml + wikirefs', () => {
     const processor: Processor = buildProcessor({}, remarkWikiRefs);
     const html: string = String(processor.processSync(':attrtype::[[fname-a]]\n'));
     assert.strictEqual((html.match(/<aside class="attrbox">/g) || []).length, 1, 'exactly one attrbox (no double)');
-    assert.ok(html.includes('<a class="attr wiki reftype__attrtype"'), 'wiki value resolved by wikirefs');
+    assert.ok(html.includes('<a class="attr wiki"'), 'wiki value resolved by wikirefs (clean anchor -- the key rides the dt)');
+    assert.ok(html.includes('<dt class="key__attrtype">'), 'caml key__ dt (the joint-case rule)');
     assert.ok(html.includes('title a'), 'resolved link text');
   });
 
