@@ -18,6 +18,7 @@ const defaultCssNames: OptCssNames = {
   attr: 'attr',
   attrbox: 'attrbox',
   attrItem: 'attr-item',
+  key: 'key__',
   wiki: 'wiki',
   invalid: 'invalid',
   reftype: 'reftype__',
@@ -103,9 +104,10 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
     this.raw('<dl>\n');
     for (const key of keys) {
       this.raw('<div class="' + cssNames.attrItem + '">\n');
-      // the key's class rides the dt (key__<slug> -- caml-mkdn's composer owns
-      // the contract); value spans/anchors carry structure + type only.
-      this.raw('<dt class="' + CAML.keyCssClass(key) + '">' + key + '</dt>\n');
+      // the key's class rides the dt: the cssNames.key prefix + the slug. this
+      // extension owns its class assembly (mirroring micromark-extension-wikirefs'
+      // cssNames.reftype dt); slugify is the one shared primitive from caml-mkdn.
+      this.raw('<dt class="' + cssNames.key + CAML.slugify(key) + '">' + key + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers

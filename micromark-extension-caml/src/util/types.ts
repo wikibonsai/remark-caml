@@ -4,6 +4,7 @@ export interface OptCssNames {
   attr: string;
   attrbox: string;
   attrItem: string;
+  key: string;       // the <dt> class PREFIX (prepended to the key slug)
   // [[wikiattrs]]-related
   invalid: string;
   wiki: string;

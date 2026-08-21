@@ -35,6 +35,7 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBo
       attr: 'attr',
       attrbox: 'attrbox',
       attrItem: 'attr-item',
+      key: 'key__',
       // [[wikiattrs]]-related
       wiki: 'wiki',
       invalid: 'invalid',
@@ -142,8 +143,9 @@ export function addAttrKey(
   fullOpts: ReqOpts,
 ): void {
   const keyTxt: string | undefined = key ? key.trim() : undefined;
-  // the key's class rides the dt (key__<slug> -- caml-mkdn's composer owns the
-  // contract); value spans carry structure + type only. See caml-spec.
+  // the key's class rides the dt: the cssNames.key prefix + the slug. this
+  // parser owns its class assembly (mirroring mdast-util-wikirefs' cssNames.reftype
+  // dt); slugify is the one shared primitive from caml-mkdn. See caml-spec.
   const keyNode: AttrKeyNode = {
     type: 'attr-key',
     children: [{
@@ -152,7 +154,7 @@ export function addAttrKey(
     }],
     data: {
       hName: 'dt',
-      hProperties: keyTxt ? { className: [CAML.keyCssClass(keyTxt)] } : undefined,
+      hProperties: keyTxt ? { className: [fullOpts.cssNames.key + CAML.slugify(keyTxt)] } : undefined,
     },
   };
   // add to parent (attr-group div or attrbox-list)
