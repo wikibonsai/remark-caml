@@ -120,9 +120,7 @@ let opts = {
   cssNames: {
     attr: string;
     attrbox: string;
-    // [[wikilinks]]-related
-    invalid: string;
-    valid: string;
+    key: string;
   },
 };
 ```
@@ -131,15 +129,15 @@ let opts = {
 
 #### `attrs`
 
-These are options wikiattrs-specific options.
+These are options attrs-specific options.
 
 #### `attrs.enable`
 
-A boolean property that toggles parsing and rendering wikiattrs on/off.
+A boolean property that toggles parsing and rendering attrs on/off.
 
 #### `attrs.render`
 
-A boolean property that toggles rendering wikiattrs on/off. This is useful in the scenario where wikiattrs are used for metadata and not for display purposes; like a yaml-stand-in.
+A boolean property that toggles rendering attrs on/off. This is useful in the scenario where attrs are used for metadata and not for display purposes; like a yaml-stand-in.
 
 #### `cssNames`
 
@@ -147,16 +145,12 @@ CSS classnames may be overridden here.
 
 #### `cssNames.attr`
 
-Classname for wikiattrs. Default is `attr`.
-
-#### `cssNames.wiki`
-
-Classname for valid wikiattrs. Default is `wiki`.
-
-#### `cssNames.invalid`
-
-Classname for invalid wikiattrs. Default is `invalid`.
+Classname for attrs. Default is `attr`.
 
 #### `cssNames.attrbox`
 
-Classname for the wikiattr attrbox. Default is `attrbox`.
+Classname for the attrbox. Default is `attrbox`.
+
+#### `cssNames.key`
+
+Classname prefix for attr keys. Default is `key__`.
