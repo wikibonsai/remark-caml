@@ -1,6 +1,8 @@
 import * as Uni from 'unist';
 import type { AttrData, AttrDataPrimitive } from 'micromark-extension-caml';
 
+import { WIKI } from './const';
+
 
 // Add custom data tracked to turn markdown into a tree.
 declare module 'mdast-util-from-markdown' {
@@ -98,7 +100,7 @@ export interface PrimitiveAttrNode extends Uni.Parent {
 // this interface is to help cut down on interdependencies between caml + wikirefs
 
 export interface WikiAttrNode extends Uni.Parent {
-  type: 'wikiattr';
+  type: typeof WIKI.ATTR;
   children: any[]; // text node: https://github.com/syntax-tree/mdast#text
   data: {
     // 'item' data stored in top-level 'AttrBoxNode'

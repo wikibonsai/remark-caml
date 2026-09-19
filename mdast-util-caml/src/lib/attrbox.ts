@@ -17,6 +17,8 @@ import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
 import * as CAML from 'caml-mkdn';
 
+import { WIKI } from '../util/const';
+
 // required options
 interface ReqOpts {
   attrs: {
@@ -229,7 +231,7 @@ export function addWikiAttrString(
   const cssNames: any = fullOpts.cssNames;
   // structure + type only -- the key's class lives on the dt (key__<slug>)
   const wikiNode: any = {
-    type: 'wikiattr',
+    type: WIKI.ATTR,
     children: [{ type: 'text', value: '[[' + filename + ']]' }],
     data: {
       hName: 'span',
