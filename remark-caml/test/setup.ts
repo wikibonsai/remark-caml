@@ -60,6 +60,17 @@ export function remarkifyHtml(html: string): string {
   );
 }
 
+// entity-form equivalence: rehype-stringify emits text-node quotes and `>` raw (safe
+// in text position — hast still escapes `&`/`<`), while spec html pins the escaped
+// named forms. Same decoded text either way. Scoped to quote + gt entities ONLY, so
+// real escaping regressions (`&lt;` / `&amp;`) still fail the comparison.
+function normalizeQuoteEntities(html: string): string {
+  return html
+    .replace(/&#39;|&#x27;/g, '\'')
+    .replace(/&quot;|&#x22;/g, '"')
+    .replace(/&gt;|&#x3E;/gi, '>');
+}
+
 // iterate cases, render, assert. `overrides` (descr -> html) supplies per-suite expected
 // html for cases that diverge between the wo/w-wiki contexts (applied at assert-time so
 // the shared case objects are never mutated).
@@ -73,8 +84,8 @@ export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<
         const actlHtml: string = String(processor.processSync(test.mkdn));
         const expdHtml: string = (overrides && (test.descr in overrides)) ? overrides[test.descr] : remarkifyHtml(test.html);
         assert.strictEqual(
-          actlHtml.replace(/\n/g, '').replace(/<div>\s*<\/div>/g, ''),
-          expdHtml.replace(/\n/g, ''),
+          normalizeQuoteEntities(actlHtml.replace(/\n/g, '').replace(/<div>\s*<\/div>/g, '')),
+          normalizeQuoteEntities(expdHtml.replace(/\n/g, '')),
         );
       });
     }

@@ -1,6 +1,6 @@
 import { ok as assert } from 'uvu/assert';
 import type { CamlValData } from 'caml-mkdn';
-import { resolve } from 'caml-mkdn';
+import { escapeHTML, resolve } from 'caml-mkdn';
 import * as CAML from 'caml-mkdn';
 import { CompileContext } from 'micromark-util-types';
 import { Token } from 'micromark/lib/create-tokenizer';
@@ -106,8 +106,9 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
       this.raw('<div class="' + cssNames.attrItem + '">\n');
       // the key's class rides the dt: the cssNames.key prefix + the slug. this
       // extension owns its class assembly (mirroring micromark-extension-wikirefs'
-      // cssNames.reftype dt); slugify is the one shared primitive from caml-mkdn.
-      this.raw('<dt class="' + cssNames.key + CAML.slugify(key) + '">' + key + '</dt>\n');
+      // cssNames.reftype dt); slugify + escapeHTML are the shared primitives from
+      // caml-mkdn (slug()'d class tokens are already safe; the display key is not).
+      this.raw('<dt class="' + cssNames.key + CAML.slugify(key) + '">' + escapeHTML(key) + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers
@@ -127,9 +128,13 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
             if (doctype.length > 0) {
               classes.push(cssNames.doctype + doctype.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''));
             }
-            this.raw('<dd><a class="' + classes.join(' ') + '" href="' + (baseUrl + href) + '" data-href="' + (baseUrl + href) + '">' + text + '</a></dd>\n');
+            // note-derived href/text are escapeHTML()'d (canonical 5-char escape;
+            // mirrors wikirefs' buildHTML safeHref/text) — resolvers see raw fnames,
+            // escaping happens at this render boundary only
+            const safeHref: string = escapeHTML(baseUrl + href);
+            this.raw('<dd><a class="' + classes.join(' ') + '" href="' + safeHref + '" data-href="' + safeHref + '">' + escapeHTML(text) + '</a></dd>\n');
           } else {
-            this.raw('<dd><a class="' + cssNames.attr + ' ' + cssNames.wiki + ' ' + cssNames.invalid + '">[[' + fname + ']]</a></dd>\n');
+            this.raw('<dd><a class="' + cssNames.attr + ' ' + cssNames.wiki + ' ' + cssNames.invalid + '">[[' + escapeHTML(fname) + ']]</a></dd>\n');
           }
           continue;
         }
@@ -137,8 +142,9 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
         const displayText = (item.string && item.string.includes('\n'))
           ? String(item.value)
           : item.string;
-        // convert newlines to <br> for proper HTML rendering of multi-line values
-        const htmlText = displayText.replace(/\n/g, '<br>');
+        // escape first (canonical 5-char escape from caml-mkdn), THEN convert
+        // newlines to <br> so the <br> tags survive as intentional markup
+        const htmlText: string = escapeHTML(displayText).replace(/\n/g, '<br>');
         this.raw('<dd><span class="'
           + cssNames.attr + ' '
           + item.type
