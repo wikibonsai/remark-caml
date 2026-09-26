@@ -1,7 +1,7 @@
 import { ok as assert } from 'uvu/assert';
 import type { CamlValData } from 'caml-mkdn';
-import { escapeHTML, resolve } from 'caml-mkdn';
-import * as CAML from 'caml-mkdn';
+import { resolve } from 'caml-mkdn';
+import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 import { CompileContext } from 'micromark-util-types';
 import { Token } from 'micromark/lib/create-tokenizer';
 
@@ -108,7 +108,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
       // extension owns its class assembly (mirroring micromark-extension-wikirefs'
       // cssNames.reftype dt); slugify + escapeHTML are the shared primitives from
       // caml-mkdn (slug()'d class tokens are already safe; the display key is not).
-      this.raw('<dt class="' + cssNames.key + CAML.slugify(key) + '">' + escapeHTML(key) + '</dt>\n');
+      this.raw('<dt class="' + cssNames.key + slugify(key) + '">' + escapeHTML(key) + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers

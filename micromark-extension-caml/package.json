@@ -36,7 +36,8 @@
     "micromark-util-chunked": "^1.0.0",
     "micromark-util-symbol": "^1.0.1",
     "micromark-util-types": "^1.0.2",
-    "uvu": "^0.5.6"
+    "uvu": "^0.5.6",
+    "@wikibonsai/twine-utils": "^0.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.19.3",
