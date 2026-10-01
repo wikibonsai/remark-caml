@@ -2,7 +2,7 @@ import type { Token } from 'micromark-util-types';
 import { CompileContext } from 'mdast-util-from-markdown';
 import type { Node } from 'mdast-util-from-markdown/lib';
 
-import { resolve } from 'caml-mkdn';
+import { resolve } from '@wikibonsai/caml';
 
 import type {
   AttrData,

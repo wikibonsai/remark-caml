@@ -1,6 +1,6 @@
 import { ok as assert } from 'uvu/assert';
-import type { CamlValData } from 'caml-mkdn';
-import { resolve } from 'caml-mkdn';
+import type { CamlValData } from '@wikibonsai/caml';
+import { resolve } from '@wikibonsai/caml';
 import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 import { CompileContext } from 'micromark-util-types';
 import { Token } from 'micromark/lib/create-tokenizer';

@@ -21,7 +21,7 @@ import {
 } from 'micromark-util-character';
 import { factorySpace } from 'micromark-factory-space';
 
-import * as caml from 'caml-mkdn';
+import * as caml from '@wikibonsai/caml';
 
 import {
   markdownBullet,

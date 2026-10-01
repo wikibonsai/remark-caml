@@ -14,7 +14,7 @@ import { remarkCaml } from '../src';
 import type { TestCaseMdast } from '../../mdast-util-caml/test/types';
 import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
 
-import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
+import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 import { mdastCases } from '../../mdast-util-caml/test/cases';
 
 

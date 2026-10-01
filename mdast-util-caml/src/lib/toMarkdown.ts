@@ -1,4 +1,4 @@
-import type { CamlValData } from 'caml-mkdn';
+import type { CamlValData } from '@wikibonsai/caml';
 import * as Uni from 'unist';
 import type {
   ConstructName,

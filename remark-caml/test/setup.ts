@@ -8,7 +8,7 @@ import rehypeStringify from 'rehype-stringify';
 
 import { remarkCaml } from '../src';
 
-import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
+import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 
 // shared render-test setup for BOTH render-wo-wiki (caml alone) and render-w-wiki

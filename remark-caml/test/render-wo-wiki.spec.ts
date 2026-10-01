@@ -8,7 +8,7 @@ import rehypeStringify from 'rehype-stringify';
 import { remarkCaml } from '../src';
 import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
 
-import { camlCases, camlWikiNoParseCases } from 'caml-spec';
+import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
 import { run } from './setup';
 
