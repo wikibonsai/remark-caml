@@ -1,6 +1,5 @@
 {
   "name": "remark-caml",
-  "private": false,
   "version": "0.0.12-rm",
   "description": "A remark plugin for caml (semantic) attributes in markdown.",
   "license": "GPL-3.0",
@@ -13,14 +12,13 @@
     "url": "https://github.com/wikibonsai/remark-caml.git",
     "directory": "remark-caml"
   },
-  "type": "module",
+  "files": [
+    "dist/**/*"
+  ],
   "source": "./src/index.ts",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "browser": "./dist/index.js",
-  "files": [
-    "dist/**/*"
-  ],
   "scripts": {
     "build": "rollup -c",
     "clean": "npx del dist",
@@ -87,5 +85,7 @@
     "wikirefs",
     "caml",
     "yaml"
-  ]
+  ],
+  "private": false,
+  "type": "module"
 }

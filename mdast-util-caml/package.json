@@ -1,6 +1,5 @@
 {
   "name": "mdast-util-caml",
-  "private": false,
   "version": "0.0.17-md",
   "description": "Converts a `micromark` token stream into an `mdast` syntax tree.",
   "license": "GPL-3.0",
@@ -13,14 +12,13 @@
     "url": "https://github.com/wikibonsai/remark-caml.git",
     "directory": "mdast-util-caml"
   },
-  "type": "module",
+  "files": [
+    "dist/**/*"
+  ],
   "source": "./src/index.ts",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "browser": "./dist/index.js",
-  "files": [
-    "dist/**/*"
-  ],
   "scripts": {
     "build": "rollup -c",
     "clean": "npx del dist",
@@ -94,5 +92,7 @@
     "wikiref",
     "wikirefs",
     "yaml"
-  ]
+  ],
+  "private": false,
+  "type": "module"
 }
