@@ -18,7 +18,7 @@ Using [`remark`](https://github.com/remarkjs/remark)?  You probably shouldn’t 
 This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`mdast-util-caml`]() on `npm`.
 
 ```
-npm install mdast-util-caml
+$ npm install mdast-util-caml
 ```
 
 ## Usage

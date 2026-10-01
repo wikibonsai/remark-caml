@@ -16,7 +16,7 @@ Note that this extension only parses the input -- it is up to you to track and s
 This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`micromark-extension-caml`]() on `npm`.
 
 ```
-npm install micromark-extension-caml 
+$ npm install micromark-extension-caml 
 ```
 
 ## Usage
