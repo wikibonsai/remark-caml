@@ -1,14 +1,13 @@
 import type { Token } from 'micromark-util-types';
 import { CompileContext } from 'mdast-util-from-markdown';
 import type { Node } from 'mdast-util-from-markdown/lib';
-
-import { resolve } from '@wikibonsai/caml';
-
 import type {
   AttrData,
   AttrDataPrimitive,
   CamlOptions,
 } from 'micromark-extension-caml';
+
+import * as caml from '@wikibonsai/caml';
 
 import type { AttrBoxDataNode } from '../util/types';
 
@@ -53,7 +52,7 @@ export function fromMarkdownCaml(this: any, opts?: Partial<CamlOptions>) {
 
   function exitAttrVal (this: CompileContext, token: Token) {
     const stringValue: string = this.sliceSerialize(token);
-    const item: AttrDataPrimitive = resolve(stringValue);
+    const item: AttrDataPrimitive = caml.resolve(stringValue);
     const current: AttrBoxDataNode = top(this.stack as Node[] as unknown as Set<AttrBoxDataNode>);
     const curKey: string | undefined = this.getData('curKey');
     if (current.data && current.data.items) {

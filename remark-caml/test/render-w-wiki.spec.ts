@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-
 import { Processor } from 'unified';
-
-import { camlCases } from '@wikibonsai/caml-spec';
-
 // the wikirefs sibling is injected here (not imported in setup.ts) so caml's suite stays
 // loadable without it. This whole file is excluded from the run when remark-wikirefs isn't
 // installed — see .mocharc.cjs (which require.resolve-gates on the sibling).
 import { remarkWikiRefs } from 'remark-wikirefs';
+
+import { camlCases } from '@wikibonsai/caml-spec';
 
 import { buildProcessor, run } from './setup';
 

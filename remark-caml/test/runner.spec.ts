@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict';
-
 import { defu } from 'defu';
 import * as Uni from 'unist';
 import { Processor, unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkStringify from 'remark-stringify';
-
 import type { CamlOptions } from 'micromark-extension-caml';
 import type { AttrBoxNode } from 'mdast-util-caml';
 
-import { remarkCaml } from '../src';
+import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
+import { remarkCaml } from '../src';
 import type { TestCaseMdast } from '../../mdast-util-caml/test/types';
 import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
-
-import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 import { mdastCases } from '../../mdast-util-caml/test/cases';
 
 

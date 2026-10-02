@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { syntaxCaml } from 'micromark-extension-caml';
 import { syntaxWikiRefs } from 'micromark-extension-wikirefs';
 import { fromMarkdownWikiRefs } from 'mdast-util-wikirefs';
+
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 import { fromMarkdownCaml } from '../src';

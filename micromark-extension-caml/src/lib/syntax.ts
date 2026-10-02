@@ -1,18 +1,12 @@
 import type { Code, Extension, Point } from 'micromark-util-types';
 import { ConstructRecord } from 'micromark/dev/lib/create-tokenizer';
-
 import { codes } from 'micromark-util-symbol/codes';
-
-import { CamlOptions } from '../util/types';
-import { keyUsableCharCodes } from '../util/const';
-
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ok as assert } from 'uvu/assert';
 import type { Event } from 'micromark/dev/lib/compile';
 import type { Tokenizer } from 'micromark/dev/lib/initialize/document';
 import type { State, Effects, TokenizeContext } from 'micromark/dev/lib/create-tokenizer';
 import type { Resolver } from 'micromark-util-types';
-
 import { types as UnifiedTypeToken } from 'micromark-util-symbol/types';
 import {
   markdownLineEnding,
@@ -23,6 +17,8 @@ import { factorySpace } from 'micromark-factory-space';
 
 import * as caml from '@wikibonsai/caml';
 
+import { CamlOptions } from '../util/types';
+import { keyUsableCharCodes } from '../util/const';
 import {
   markdownBullet,
   CamlToken,

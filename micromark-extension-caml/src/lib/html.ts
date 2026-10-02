@@ -1,9 +1,9 @@
 import { ok as assert } from 'uvu/assert';
-import type { CamlValData } from '@wikibonsai/caml';
-import { resolve } from '@wikibonsai/caml';
-import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 import { CompileContext } from 'micromark-util-types';
 import { Token } from 'micromark/lib/create-tokenizer';
+
+import * as caml from '@wikibonsai/caml';
+import * as twine from '@wikibonsai/twine-utils';
 
 import type {
   AttrData,
@@ -88,7 +88,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
     const value: string = this.sliceSerialize(token);
     const stack: AttrData[] = this.getData('attrStack' as any) as unknown as AttrData[];
     const current: AttrData = top(stack);
-    const resolvedVal: CamlValData = resolve(value);
+    const resolvedVal: caml.CamlValData = caml.resolve(value);
     const curKey: string = this.getData('curKey' as any) as unknown as string;
     current[curKey].push(resolvedVal);
   }
@@ -108,7 +108,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
       // extension owns its class assembly (mirroring micromark-extension-wikirefs'
       // cssNames.reftype dt); slugify + escapeHTML are the shared primitives from
       // caml-mkdn (slug()'d class tokens are already safe; the display key is not).
-      this.raw('<dt class="' + cssNames.key + slugify(key) + '">' + escapeHTML(key) + '</dt>\n');
+      this.raw('<dt class="' + cssNames.key + twine.slugify(key) + '">' + twine.escapeHTML(key) + '</dt>\n');
       const items = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers
@@ -131,10 +131,10 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
             // note-derived href/text are escapeHTML()'d (canonical 5-char escape;
             // mirrors wikirefs' buildHTML safeHref/text) — resolvers see raw fnames,
             // escaping happens at this render boundary only
-            const safeHref: string = escapeHTML(baseUrl + href);
-            this.raw('<dd><a class="' + classes.join(' ') + '" href="' + safeHref + '" data-href="' + safeHref + '">' + escapeHTML(text) + '</a></dd>\n');
+            const safeHref: string = twine.escapeHTML(baseUrl + href);
+            this.raw('<dd><a class="' + classes.join(' ') + '" href="' + safeHref + '" data-href="' + safeHref + '">' + twine.escapeHTML(text) + '</a></dd>\n');
           } else {
-            this.raw('<dd><a class="' + cssNames.attr + ' ' + cssNames.wiki + ' ' + cssNames.invalid + '">[[' + escapeHTML(fname) + ']]</a></dd>\n');
+            this.raw('<dd><a class="' + cssNames.attr + ' ' + cssNames.wiki + ' ' + cssNames.invalid + '">[[' + twine.escapeHTML(fname) + ']]</a></dd>\n');
           }
           continue;
         }
@@ -144,7 +144,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
           : item.string;
         // escape first (canonical 5-char escape from caml-mkdn), THEN convert
         // newlines to <br> so the <br> tags survive as intentional markup
-        const htmlText: string = escapeHTML(displayText).replace(/\n/g, '<br>');
+        const htmlText: string = twine.escapeHTML(displayText).replace(/\n/g, '<br>');
         this.raw('<dd><span class="'
           + cssNames.attr + ' '
           + item.type

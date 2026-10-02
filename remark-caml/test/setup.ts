@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
-
 import { defu } from 'defu';
 import { Processor, unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 
-import { remarkCaml } from '../src';
-
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
+
+import { remarkCaml } from '../src';
 
 
 // shared render-test setup for BOTH render-wo-wiki (caml alone) and render-w-wiki

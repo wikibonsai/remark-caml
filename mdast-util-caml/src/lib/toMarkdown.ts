@@ -1,4 +1,3 @@
-import type { CamlValData } from '@wikibonsai/caml';
 import * as Uni from 'unist';
 import type {
   ConstructName,
@@ -12,8 +11,9 @@ import type {
   OptToMarkdown,
 } from 'micromark-extension-caml';
 import { WikiAttrData } from 'micromark-extension-caml';
-
 import { defu } from 'defu';
+
+import type * as caml from '@wikibonsai/caml';
 
 import type { AttrBoxNode } from '../util/types';
 
@@ -103,7 +103,7 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
     }
 
     for (const [key, items] of Object.entries(attrs)) {
-      const vals: (WikiAttrData | CamlValData)[] = items as (WikiAttrData | CamlValData)[];
+      const vals: (WikiAttrData | caml.CamlValData)[] = items as (WikiAttrData | caml.CamlValData)[];
       // key
       /* eslint-disable indent */
       const nodeKey: string = safe(
@@ -150,7 +150,7 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
           }
         // primitive
         } else {
-          const camlItem: CamlValData = <CamlValData> vals[i];
+          const camlItem: caml.CamlValData = <caml.CamlValData> vals[i];
           const isLastItem: boolean = (i === (vals.length - 1));
           /* eslint-disable indent */
           const nodeValue: string = safe(

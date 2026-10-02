@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
-
 import { micromark } from 'micromark';
-
-import type { CamlOptions } from '../src/util/types';
-import { htmlCaml, syntaxCaml } from '../src';
 
 import type { CamlTestCase } from '@wikibonsai/caml-spec';
 import { camlCases } from '@wikibonsai/caml-spec';
 // wiki-value resolvers come from the shared wikirefs-spec fixture data — a caml
 // wiki attr value is a wikiref, resolved exactly the way wikirefs tests resolve.
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
+
+import type { CamlOptions } from '../src/util/types';
+import { htmlCaml, syntaxCaml } from '../src';
 
 
 let mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();

@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
-
 import { Processor, unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 
-import { remarkCaml } from '../src';
-import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
-
 import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
+import { remarkCaml } from '../src';
+import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
 import { run } from './setup';
 
 

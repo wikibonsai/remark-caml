@@ -4,6 +4,12 @@ import type {
   CamlOptions,
   OptCssNames,
 } from 'micromark-extension-caml';
+import { defu } from 'defu';
+import * as Uni from 'unist';
+import { selectAll } from 'unist-util-select';
+
+import * as twine from '@wikibonsai/twine-utils';
+
 import type {
   AttrBoxNode,
   AttrBoxDataNode,
@@ -11,12 +17,6 @@ import type {
   AttrKeyNode,
   AttrValNode,
 } from '../util/types';
-
-import { defu } from 'defu';
-import * as Uni from 'unist';
-import { selectAll } from 'unist-util-select';
-import { slugify } from '@wikibonsai/twine-utils';
-
 import { WIKI } from '../util/const';
 
 // required options
@@ -156,7 +156,7 @@ export function addAttrKey(
     }],
     data: {
       hName: 'dt',
-      hProperties: keyTxt ? { className: [fullOpts.cssNames.key + slugify(keyTxt)] } : undefined,
+      hProperties: keyTxt ? { className: [fullOpts.cssNames.key + twine.slugify(keyTxt)] } : undefined,
     },
   };
   // add to parent (attr-group div or attrbox-list)
