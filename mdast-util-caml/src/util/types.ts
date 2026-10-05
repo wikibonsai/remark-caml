@@ -1,5 +1,6 @@
 import * as Uni from 'unist';
-import type { AttrData, AttrDataPrimitive } from 'micromark-extension-caml';
+
+import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
 
 import { WIKI } from './const';
 
@@ -32,7 +33,7 @@ declare module 'mdast-util-from-markdown' {
 export interface AttrBoxDataNode extends Uni.Data {
   type: 'attrbox-data';
   data: {
-    items: AttrData;
+    items: camlExtension.AttrData;
   }
 }
 
@@ -40,7 +41,7 @@ export interface AttrBoxNode extends Uni.Parent {
   type: 'attrbox';
   children: AttrBoxListNode[];
   data: {
-    items: AttrData;
+    items: camlExtension.AttrData;
     // rehype properties
     hName: 'aside';
     hProperties: any;
@@ -78,7 +79,7 @@ export interface AttrKeyNode extends Uni.Parent {
 
 export interface AttrValNode extends Uni.Parent {
   type: 'attr-val';
-  children: (AttrDataPrimitive | any)[]; // ...or caml's 'WikiAttrNode' (using 'any' to avoid importing wikirefs)
+  children: (camlExtension.AttrDataPrimitive | any)[]; // ...or caml's 'WikiAttrNode' (using 'any' to avoid importing wikirefs)
   data: {
     hName: 'dd';
   }

@@ -1,24 +1,24 @@
-import type { CamlOptions } from 'micromark-extension-caml';
+import assert from 'node:assert/strict';
+import * as Uni from 'unist';
+import { toMarkdown } from 'mdast-util-to-markdown';
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { defu } from 'defu';
+
+import * as camlExtension from '@wikibonsai/micromark-extension-caml';
+
 import type { TestCaseMdast, TestCaseMdastBuilder } from './types';
 import type {
   AttrBoxNode,
   AttrBoxDataNode,
 } from '../src/util/types';
-
-import assert from 'node:assert/strict';
-import * as Uni from 'unist';
-import { toMarkdown } from 'mdast-util-to-markdown';
-import { fromMarkdown } from 'mdast-util-from-markdown';
-import { syntaxCaml } from 'micromark-extension-caml';
 import { visitNodeType } from './util/patch-visit-util';
 import { initAttrBox, fromMarkdownCaml, toMarkdownCaml } from '../src';
-import { defu } from 'defu';
 import { mdastBuilderCases, mdastCases } from './cases';
 
 
 // setup
 
-let mockOpts: Partial<CamlOptions>;
+let mockOpts: Partial<camlExtension.CamlOptions>;
 let i: number = 0;
 
 function runFromMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
@@ -28,12 +28,12 @@ function runFromMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = defu(mockOpts, test.opts);
+        const opts: Partial<camlExtension.CamlOptions> = defu(mockOpts, test.opts);
         const mkdn: string = test.mkdn;
         const expdNode: Partial<AttrBoxDataNode> = test.node as AttrBoxDataNode;
         // setup / go
         const actlAst: any = fromMarkdown(mkdn, {
-          extensions: [syntaxCaml()],
+          extensions: [camlExtension.syntaxCaml()],
           mdastExtensions: [
             fromMarkdownCaml(opts),
           ],
@@ -61,7 +61,7 @@ function runToMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
       it(desc, () => {
         // test vars
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = defu(mockOpts, test.opts);
+        const opts: Partial<camlExtension.CamlOptions> = defu(mockOpts, test.opts);
         const node: Partial<AttrBoxDataNode> = test.node as AttrBoxDataNode;
         const expdMkdn: string = test.mkdn;
         // setup

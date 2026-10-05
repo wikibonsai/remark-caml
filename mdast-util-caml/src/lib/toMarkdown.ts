@@ -6,13 +6,9 @@ import type {
   SafeOptions
 } from 'mdast-util-to-markdown';
 import { safe } from 'mdast-util-to-markdown/lib/util/safe.js';
-import type {
-  CamlOptions,
-  OptToMarkdown,
-} from 'micromark-extension-caml';
-import { WikiAttrData } from 'micromark-extension-caml';
 import { defu } from 'defu';
 
+import * as camlExtension from '@wikibonsai/micromark-extension-caml';
 import type * as caml from '@wikibonsai/caml';
 
 import type { AttrBoxNode } from '../util/types';
@@ -21,11 +17,11 @@ import type { AttrBoxNode } from '../util/types';
 interface ReqOpts {
   attrs: {
     enable: boolean;
-    toMarkdown: OptToMarkdown;
+    toMarkdown: camlExtension.OptToMarkdown;
   };
 }
 
-export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
+export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOptions> = {}) {
   // opts
   const defaults: ReqOpts = {
     attrs: {
@@ -34,7 +30,7 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
         format: 'none',
         listKind: 'mkdn',
         prefixed: true,
-      } as OptToMarkdown,
+      } as camlExtension.OptToMarkdown,
     },
   };
   // defu(opts, defaults): user opts win, defaults fill gaps — parity with wikirefs
@@ -103,7 +99,7 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
     }
 
     for (const [key, items] of Object.entries(attrs)) {
-      const vals: (WikiAttrData | caml.CamlValData)[] = items as (WikiAttrData | caml.CamlValData)[];
+      const vals: (camlExtension.WikiAttrData | caml.CamlValData)[] = items as (camlExtension.WikiAttrData | caml.CamlValData)[];
       // key
       /* eslint-disable indent */
       const nodeKey: string = safe(
@@ -128,7 +124,7 @@ export function toMarkdownCaml(this: any, opts: Partial<CamlOptions> = {}) {
           /* eslint-disable indent */
           const nodeFileName: string = safe(
                                               context, // todo: 'context' -> 'state' (see: https://github.com/syntax-tree/mdast-util-to-markdown/commit/e812c7954f8b8ea5dd68476c856cbfd7cc4c442b)
-                                              (<WikiAttrData> vals[i]).filename,
+                                              (<camlExtension.WikiAttrData> vals[i]).filename,
                                               { before: '[', after: ']' } as SafeOptions,
                                             );
           /* eslint-enable indent */

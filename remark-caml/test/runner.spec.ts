@@ -4,9 +4,9 @@ import * as Uni from 'unist';
 import { Processor, unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkStringify from 'remark-stringify';
-import type { CamlOptions } from 'micromark-extension-caml';
-import type { AttrBoxNode } from 'mdast-util-caml';
 
+import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
+import type * as camlUtil from '@wikibonsai/mdast-util-caml';
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 import { remarkCaml } from '../src';
@@ -18,7 +18,7 @@ import { mdastCases } from '../../mdast-util-caml/test/cases';
 // mdast node-shape tests (mkdn -> mdast, mdast -> mkdn). the html render tests live in
 // render-wo-wiki.spec.ts / render-w-wiki.spec.ts (which share ./setup).
 
-const mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
+const mockOpts: Partial<camlExtension.CamlOptions> = makeMockOptsForRenderOnly();
 
 function runMkdnToMdast(contextMsg: string, tests: TestCaseMdast[]): void {
   context(contextMsg, () => {
@@ -27,9 +27,9 @@ function runMkdnToMdast(contextMsg: string, tests: TestCaseMdast[]): void {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
       it(desc, () => {
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = defu(mockOpts, test.opts);
+        const opts: Partial<camlExtension.CamlOptions> = defu(mockOpts, test.opts);
         const mkdn: string = test.mkdn;
-        const expdNode: Partial<AttrBoxNode> = test.node as AttrBoxNode;
+        const expdNode: Partial<camlUtil.AttrBoxNode> = test.node as camlUtil.AttrBoxNode;
         // setup / go
         const processor: Processor = unified().use(remarkParse)
           .use(remarkCaml, opts);
@@ -57,14 +57,14 @@ function runMdastToMkdn(contextMsg: string, tests: TestCaseMdast[]): void {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
       it(desc, () => {
         // merge suite options with case options
-        const opts: Partial<CamlOptions> = defu(mockOpts, test.opts);
-        const node: Partial<AttrBoxNode> = test.node as AttrBoxNode;
+        const opts: Partial<camlExtension.CamlOptions> = defu(mockOpts, test.opts);
+        const node: Partial<camlUtil.AttrBoxNode> = test.node as camlUtil.AttrBoxNode;
         const expdMkdn: string = test.mkdn;
         // build ast: ast nodes will normally appear in paragraph
         //            context, which can affect symbol escaping
         const paragraph: Uni.Parent = {
           type: 'paragraph',
-          children: [node as AttrBoxNode],
+          children: [node as camlUtil.AttrBoxNode],
         };
         const root: Uni.Parent = {
           type: 'root',

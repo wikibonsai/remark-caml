@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { Processor } from 'unified';
+
 // the wikirefs sibling is injected here (not imported in setup.ts) so caml's suite stays
 // loadable without it. This whole file is excluded from the run when remark-wikirefs isn't
 // installed — see .mocharc.cjs (which require.resolve-gates on the sibling).
-import { remarkWikiRefs } from 'remark-wikirefs';
-
+import * as wikirefsPlugin from '@wikibonsai/remark-wikirefs';
 import { camlCases } from '@wikibonsai/caml-spec';
 
 import { buildProcessor, run } from './setup';
@@ -26,7 +26,7 @@ import { buildProcessor, run } from './setup';
 describe('remark-caml: caml + wikirefs', () => {
 
   it('hand-off: wikirefs resolves a caml wiki value (single attrbox, wiki value resolved)', () => {
-    const processor: Processor = buildProcessor({}, remarkWikiRefs);
+    const processor: Processor = buildProcessor({}, wikirefsPlugin.remarkWikiRefs);
     const html: string = String(processor.processSync(':attrtype::[[fname-a]]\n'));
     assert.strictEqual((html.match(/<aside class="attrbox">/g) || []).length, 1, 'exactly one attrbox (no double)');
     assert.ok(html.includes('<a class="attr wiki"'), 'wiki value resolved by wikirefs (clean anchor -- the key rides the dt)');
@@ -36,7 +36,7 @@ describe('remark-caml: caml + wikirefs', () => {
 
   describe('render; mkdn -> html (caml + wikirefs)', () => {
 
-    run('camlCases (caml owns attrbox; wikirefs stands down for primitives)', camlCases, undefined, remarkWikiRefs);
+    run('camlCases (caml owns attrbox; wikirefs stands down for primitives)', camlCases, undefined, wikirefsPlugin.remarkWikiRefs);
 
   });
 

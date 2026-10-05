@@ -5,9 +5,9 @@
 // import { micromark } from 'micromark';
 
 // // import type { CamlOptions } from '../../src';
-// import type { WikiRefsOptions } from 'micromark-extension-wikirefs';
+// import type { WikiRefsOptions } from '@wikibonsai/micromark-extension-wikirefs';
 
-// import { htmlWikiRefs, syntaxWikiRefs } from 'micromark-extension-wikirefs';
+// import { htmlWikiRefs, syntaxWikiRefs } from '@wikibonsai/micromark-extension-wikirefs';
 
 // import { htmlCaml, syntaxCaml } from '../src';
 

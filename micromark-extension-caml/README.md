@@ -16,14 +16,14 @@ Note that this extension only parses the input -- it is up to you to track and s
 This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`micromark-extension-caml`]() on `npm`.
 
 ```
-$ npm install micromark-extension-caml 
+$ npm install @wikibonsai/micromark-extension-caml 
 ```
 
 ## Usage
 
 ```js
 import micromark from 'micromark';
-import { syntaxCaml, htmlCaml } from 'micromark-extension-caml';
+import { syntaxCaml, htmlCaml } from '@wikibonsai/micromark-extension-caml';
 
 let serialized = micromark(':attrtype::value\n', {
     extensions: [syntaxCaml()],

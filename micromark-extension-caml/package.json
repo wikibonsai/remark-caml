@@ -1,5 +1,5 @@
 {
-  "name": "micromark-extension-caml",
+  "name": "@wikibonsai/micromark-extension-caml",
   "version": "0.0.12-mm",
   "description": "Micromark syntax extension for caml (semantic) attributes.",
   "license": "GPL-3.0",

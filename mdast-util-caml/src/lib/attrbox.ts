@@ -1,13 +1,8 @@
-import type {
-  AttrData,
-  AttrDataPrimitive,
-  CamlOptions,
-  OptCssNames,
-} from 'micromark-extension-caml';
 import { defu } from 'defu';
 import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
 
+import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
 import * as twine from '@wikibonsai/twine-utils';
 
 import type {
@@ -24,10 +19,10 @@ interface ReqOpts {
   attrs: {
     render: boolean;
   };
-  cssNames: OptCssNames;
+  cssNames: camlExtension.OptCssNames;
 }
 
-export function initAttrBox(tree: Uni.Node, opts?: Partial<CamlOptions>): AttrBoxNode | undefined {
+export function initAttrBox(tree: Uni.Node, opts?: Partial<camlExtension.CamlOptions>): AttrBoxNode | undefined {
   // opts
   const defaults: ReqOpts = {
     attrs: {
@@ -91,7 +86,7 @@ export function buildAttrBox(
     type: 'attrbox',
     children: [] as AttrBoxListNode[],
     data: {
-      items: {} as AttrData,
+      items: {} as camlExtension.AttrData,
       hName: 'aside',
       hProperties: {
         className: [ fullOpts.cssNames.attrbox ],
@@ -166,7 +161,7 @@ export function addAttrKey(
 export function addAttrVal(
   parent: AttrBoxNode | any,
   key: string | undefined,
-  val: AttrDataPrimitive,
+  val: camlExtension.AttrDataPrimitive,
   fullOpts: ReqOpts,
 ): void {
   // For multi-line strings, display the resolved value (folded/literal processed)

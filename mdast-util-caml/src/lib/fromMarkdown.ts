@@ -1,12 +1,8 @@
 import type { Token } from 'micromark-util-types';
 import { CompileContext } from 'mdast-util-from-markdown';
 import type { Node } from 'mdast-util-from-markdown/lib';
-import type {
-  AttrData,
-  AttrDataPrimitive,
-  CamlOptions,
-} from 'micromark-extension-caml';
 
+import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
 import * as caml from '@wikibonsai/caml';
 
 import type { AttrBoxDataNode } from '../util/types';
@@ -14,7 +10,7 @@ import type { AttrBoxDataNode } from '../util/types';
 
 // required options
 
-export function fromMarkdownCaml(this: any, opts?: Partial<CamlOptions>) {
+export function fromMarkdownCaml(this: any, opts?: Partial<camlExtension.CamlOptions>) {
   // note: enter/exit keys should match a token name
   return {
     enter: {
@@ -31,7 +27,7 @@ export function fromMarkdownCaml(this: any, opts?: Partial<CamlOptions>) {
     const attrBoxDataNode: AttrBoxDataNode = {
       type: 'attrbox-data',
       data: {
-        items: {} as AttrData,
+        items: {} as camlExtension.AttrData,
       },
     };
     // is accessible via 'this.stack' (see below)
@@ -45,14 +41,14 @@ export function fromMarkdownCaml(this: any, opts?: Partial<CamlOptions>) {
     const key: string = this.sliceSerialize(token).trim();
     const current: AttrBoxDataNode = top(this.stack as Node[] as unknown as Set<AttrBoxDataNode>);
     if (current.data && current.data.items && !Object.keys(current.data.items).includes(key)) {
-      current.data.items[key] = [] as AttrDataPrimitive[];
+      current.data.items[key] = [] as camlExtension.AttrDataPrimitive[];
     }
     this.setData('curKey', key);
   }
 
   function exitAttrVal (this: CompileContext, token: Token) {
     const stringValue: string = this.sliceSerialize(token);
-    const item: AttrDataPrimitive = caml.resolve(stringValue);
+    const item: camlExtension.AttrDataPrimitive = caml.resolve(stringValue);
     const current: AttrBoxDataNode = top(this.stack as Node[] as unknown as Set<AttrBoxDataNode>);
     const curKey: string | undefined = this.getData('curKey');
     if (current.data && current.data.items) {

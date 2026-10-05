@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { syntaxCaml } from 'micromark-extension-caml';
-import { syntaxWikiRefs } from 'micromark-extension-wikirefs';
-import { fromMarkdownWikiRefs } from 'mdast-util-wikirefs';
 
+import * as camlExtension from '@wikibonsai/micromark-extension-caml';
+import * as wikirefsExtension from '@wikibonsai/micromark-extension-wikirefs';
+import * as wikirefsUtil from '@wikibonsai/mdast-util-wikirefs';
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 import { fromMarkdownCaml } from '../src';
@@ -29,8 +29,8 @@ describe('caml + wikirefs (co-registered)', () => {
 
   function parse(mkdn: string): any {
     return fromMarkdown(mkdn, {
-      extensions: [syntaxCaml(), syntaxWikiRefs(opts)],
-      mdastExtensions: [fromMarkdownCaml(opts), fromMarkdownWikiRefs(opts)],
+      extensions: [camlExtension.syntaxCaml(), wikirefsExtension.syntaxWikiRefs(opts)],
+      mdastExtensions: [fromMarkdownCaml(opts), wikirefsUtil.fromMarkdownWikiRefs(opts)],
     } as any);
   }
 

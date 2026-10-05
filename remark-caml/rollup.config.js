@@ -22,8 +22,8 @@ const shared = {
     // in development these modules might be `npm link`ed
     // without actually appearing in `package.json`
     ...[
-      'mdast-util-caml',
-      'micromark-extension-caml'
+      '@wikibonsai/mdast-util-caml',
+      '@wikibonsai/micromark-extension-caml'
     ]
   ],
 };
