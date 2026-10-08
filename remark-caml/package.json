@@ -19,49 +19,46 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "browser": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "rollup -c",
-    "clean": "npx del dist",
+    "build": "rollup -c && tsc -p tsconfig.build.json",
+    "clean": "del dist",
     "rebuild": "yarn clean && yarn build",
-    "lint": "eslint ./src ./test --ext .ts",
+    "lint": "eslint ./src ./test -f ./eslint.formatter.mjs",
+    "format": "eslint --config eslint.config.stylistic.mjs -f ./eslint.format.formatter.mjs ./src ./test",
+    "format:fix": "eslint --config eslint.config.stylistic.mjs -f ./eslint.format.formatter.mjs --fix ./src ./test",
     "pretest": "yarn rebuild",
-    "test": "mocha",
-    "dev:fix-links": "yarn link @wikibonsai/micromark-extension-caml @wikibonsai/mdast-util-caml"
+    "test": "nyc mocha",
+    "ci": "yarn test && yarn lint && yarn format"
   },
   "dependencies": {
-    "@wikibonsai/caml": "^0.0.12",
-    "@wikibonsai/mdast-util-caml": "file:../mdast-util-caml",
-    "@wikibonsai/micromark-extension-caml": "file:../micromark-extension-caml"
+    "@wikibonsai/mdast-util-caml": "portal:../mdast-util-caml",
+    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml"
   },
   "devDependencies": {
-    "@babel/core": "^7.19.3",
-    "@babel/plugin-transform-runtime": "^7.19.1",
-    "@babel/preset-env": "^7.19.4",
-    "@babel/preset-typescript": "^7.18.6",
-    "@babel/runtime": "^7.19.4",
-    "@rollup/plugin-babel": "^5.3.0",
-    "@types/hast": "^2.3.4",
-    "@types/mocha": "^10.0.1",
     "@types/unist": "^2.0.6",
-    "@typescript-eslint/eslint-plugin": "^5.43.0",
-    "@typescript-eslint/parser": "^5.43.0",
-    "@wikibonsai/caml-spec": "^0.0.9-spec",
+    "@wikibonsai/caml-spec": "portal:../../../base/caml/spec",
+    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
+    "@wikibonsai/remark-wikirefs": "portal:../../remark-wikirefs/remark-wikirefs",
+    "@wikibonsai/soil-kit": "portal:../../../base/soil-kit",
+    "@wikibonsai/wikirefs-spec": "portal:../../../base/wikirefs/spec",
     "defu": "^6.1.7",
-    "del-cli": "^3.0.1",
-    "eslint": "^8.27.0",
-    "mocha": "^10.2.0",
-    "rehype-parse": "^8.0.4",
-    "rehype-remark": "^9.1.2",
     "rehype-stringify": "^9.0.3",
-    "remark-parse": "^9.0.0",
+    "remark-parse": "^10.0.1",
     "remark-rehype": "^10.1.0",
     "remark-stringify": "^9.0.1",
-    "rollup": "^2.47.0",
-    "rollup-plugin-ts": "^3.0.2",
-    "ts-node": "^10.9.1",
-    "typescript": "4.7.4",
-    "@wikibonsai/remark-wikirefs": "file:../../remark-wikirefs/remark-wikirefs",
-    "@wikibonsai/wikirefs-spec": "^0.0.10-spec"
+    "unified": "^10.1.2"
+  },
+  "resolutions": {
+    "@wikibonsai/caml": "portal:../../../base/caml",
+    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
+    "@wikibonsai/mdast-util-caml": "portal:../mdast-util-caml",
+    "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs",
+    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml",
+    "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs",
+    "@wikibonsai/remark-wikirefs": "portal:../../remark-wikirefs/remark-wikirefs",
+    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
+    "@wikibonsai/wikirefs": "portal:../../../base/wikirefs"
   },
   "keywords": [
     "attribute",
@@ -86,6 +83,6 @@
     "caml",
     "yaml"
   ],
-  "private": false,
-  "type": "module"
+  "type": "module",
+  "packageManager": "yarn@4.18.1"
 }

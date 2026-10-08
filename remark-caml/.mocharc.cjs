@@ -4,9 +4,11 @@
 // without the companion). The dual's static `import { remarkWikiRefs }` then never loads.
 // setup.ts does NOT import the sibling (the dual injects it), so the caml-alone suites are
 // unaffected. This is the ESM analog of the CJS packages' try/require gate.
+// The gate resolves the SAME scoped name the dual spec statically imports, so gate
+// and import can't disagree (a resolvable gate + unresolvable import would crash, not skip).
 const ignore = [];
 try {
-  require.resolve('remark-wikirefs');
+  require.resolve('@wikibonsai/remark-wikirefs');
 } catch {
   // eslint-disable-next-line no-console
   console.log('  [mocharc] remark-wikirefs not installed — skipping the caml + wikirefs dual (render-w-wiki.spec.ts)');
@@ -20,6 +22,6 @@ module.exports = {
   require: 'ts-node/register',
   'node-option': [
     'experimental-specifier-resolution=node',
-    'loader=ts-node/esm',
+    'loader=@wikibonsai/soil-kit/ts-node-esm',
   ],
 };
