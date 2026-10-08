@@ -120,7 +120,7 @@ export const enum CamlToken {
   listLineEnding    = 'listLineEnding',
   // val
   camlValTxt        = 'camlValTxt',
-  // 
+  //
   camlListBullet    = 'camlListBullet',
   camlListComma     = 'camlListComma',
 }

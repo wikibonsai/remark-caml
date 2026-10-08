@@ -34,12 +34,12 @@ export function buildProcessor(testOpts: any, wikiExt?: any): Processor {
   const opts: any = defu(testOpts || {}, makeMockOptsForRenderOnly());
   /* eslint-disable indent */
   let p: Processor = unified().use(remarkParse)
-                             .use(remarkCaml, opts);
+    .use(remarkCaml, opts);
   if (wikiExt) {
     p = p.use(wikiExt, opts);
   }
   p = p.use(remarkRehype)
-       .use(rehypeStringify);
+    .use(rehypeStringify);
   /* eslint-enable indent */
   return p;
 }

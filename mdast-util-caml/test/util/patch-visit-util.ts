@@ -11,7 +11,7 @@ export enum VisitorAction {
   /** Do not traverse this node's children. */
   SKIP     = 2,
   /** Stop traversal immediately. */
-  EXIT     = 3
+  EXIT     = 3,
 }
 
 export function unistIsParent(node: Uni.Node): node is Uni.Parent {
@@ -51,7 +51,7 @@ export function visit(tree: Uni.Node, visitor: Visitor<Uni.Node>): void {
 export function visitNodeType<S extends string, N extends Uni.Node & { type: S }>(
   tree: Uni.Node,
   type: S,
-  visitor: Visitor<N>
+  visitor: Visitor<N>,
 ): void {
   // filter nodes by type
   function predicate(node: Uni.Node): node is N {

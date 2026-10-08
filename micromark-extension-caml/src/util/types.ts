@@ -59,7 +59,7 @@ export interface ReqHtmlOpts {
 
 export type AttrData = {
   [key: string]: (AttrDataPrimitive | WikiAttrData)[];
-}
+};
 
 // same in remark-wikilinks
 // todo: link

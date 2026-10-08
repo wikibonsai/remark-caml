@@ -19,7 +19,7 @@ declare module 'mdast-util-from-markdown' {
 // node types
 
 // node data note:
-// 
+//
 // it might feel like some data properties commit data duplicatation (because they are),
 // but this is intentional.
 // this data provides the end-user with a more direct means of inspecting

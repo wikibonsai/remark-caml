@@ -66,7 +66,7 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<camlExtension.CamlOpt
 }
 
 // html properties are meant to build an element like this:
-// 
+//
 // <aside class='attrbox'>
 //    <dl>
 //      <dt>key</dt>
@@ -182,7 +182,7 @@ export function addAttrVal(
       if (lines[i].length > 0) {
         // replace leading spaces with &nbsp; to prevent HTML whitespace collapse
         const preserved = lines[i].replace(/^ +/, (spaces: string) =>
-          Array(spaces.length).fill('\u00a0').join('')
+          Array(spaces.length).fill('\u00a0').join(''),
         );
         hChildren.push({ type: 'text', value: preserved });
       }

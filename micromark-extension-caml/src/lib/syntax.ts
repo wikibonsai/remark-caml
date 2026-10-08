@@ -72,8 +72,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
   /* eslint-disable indent */
   // hooks                            // w/ prefix
   const hooks: Code[] = ([] as Code[]).concat([codes.colon])
-                                      // w/out prefix
-                                      .concat(Object.values(keyUsableCharCodes));
+  // w/out prefix
+    .concat(Object.values(keyUsableCharCodes));
   /* eslint-enable indent */
   // SPIKE: as a *document* construct, caml must NOT share a hook code with a core
   // container, or it hijacks / corrupts the container stack: '>' (blockquote) and the
@@ -99,21 +99,21 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       if (events[index][1].type.indexOf('caml') === 0) {
         switch (events[index][1].type as string) {
         // caml primitives
-        case CamlToken.camlAttr:
-          if (events[index][0] === 'enter') {
-            (events[index][1] as any).type = 'attrBox';
-          }
-          if (events[index][0] === 'exit') {
-            (events[index][1] as any).type = 'attrBox';
-          }
-          break;
-        case CamlToken.camlKeyTxt:
-          (events[index][1] as any).type = 'attrKey';
-          break;
-        case CamlToken.camlValTxt:
-          (events[index][1] as any).type = 'attrVal';
-          break;
-        default: { break; }
+          case CamlToken.camlAttr:
+            if (events[index][0] === 'enter') {
+              (events[index][1] as any).type = 'attrBox';
+            }
+            if (events[index][0] === 'exit') {
+              (events[index][1] as any).type = 'attrBox';
+            }
+            break;
+          case CamlToken.camlKeyTxt:
+            (events[index][1] as any).type = 'attrKey';
+            break;
+          case CamlToken.camlValTxt:
+            (events[index][1] as any).type = 'attrVal';
+            break;
+          default: { break; }
         }
       }
     }
@@ -400,7 +400,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     function consumeMultiLineAtLineEnding (code: Code): State | void {
       if (markdownLineEnding(code) || code === codes.eof) {
         return effects.attempt(
-          { partial: true, tokenize: consumeMultiLineLineEnding as any, },
+          { partial: true, tokenize: consumeMultiLineLineEnding as any },
           consumeMultiLineContentRest,
           consumeMultiLineDone,
         )(code);
@@ -570,7 +570,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     function consumeMultiLineAtLineEnding (code: Code): State | void {
       if (markdownLineEnding(code) || code === codes.eof) {
         return effects.attempt(
-          { partial: true, tokenize: consumeMultiLineLineEnding as any, },
+          { partial: true, tokenize: consumeMultiLineLineEnding as any },
           consumeMultiLineContentRest,
           consumeMultiLineDone,
         )(code);

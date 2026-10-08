@@ -50,7 +50,7 @@ export const singleNode: AttrBoxNode = {
                     type: 'text',
                     value: 'string',
                   }],
-                }
+                },
               ],
             },
           ],
@@ -121,7 +121,7 @@ export const listNodes: AttrBoxNode = {
                     type: 'text',
                     value: 'string-a',
                   }],
-                }
+                },
               ],
             },
             {
@@ -140,7 +140,7 @@ export const listNodes: AttrBoxNode = {
                     type: 'text',
                     value: 'string-b',
                   }],
-                }
+                },
               ],
             },
             {
@@ -159,7 +159,7 @@ export const listNodes: AttrBoxNode = {
                     type: 'text',
                     value: 'string-c',
                   }],
-                }
+                },
               ],
             },
           ],
@@ -231,7 +231,7 @@ export const mergedNodes: AttrBoxNode = {
                     type: 'text',
                     value: 'string-a',
                   }],
-                }
+                },
               ],
             },
             {
@@ -250,7 +250,7 @@ export const mergedNodes: AttrBoxNode = {
                     type: 'text',
                     value: 'string-b',
                   }],
-                }
+                },
               ],
             },
           ],
@@ -283,7 +283,7 @@ export const mergedNodes: AttrBoxNode = {
                     type: 'text',
                     value: 'string-c',
                   }],
-                }
+                },
               ],
             },
           ],

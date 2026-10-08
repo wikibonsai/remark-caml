@@ -3,7 +3,7 @@ import type {
   ConstructName,
   Context,
   Handle,
-  SafeOptions
+  SafeOptions,
 } from 'mdast-util-to-markdown';
 import { safe } from 'mdast-util-to-markdown/lib/util/safe.js';
 import { defu } from 'defu';
@@ -60,7 +60,7 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
       // note: 'case-conversion' <-> caseConversion seems to not be working...
       'attrbox-data': handler as unknown as Handle,
       attrboxData: handler as unknown as Handle,
-    }
+    },
   };
 
   function handler(
@@ -103,10 +103,10 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
       // key
       /* eslint-disable indent */
       const nodeKey: string = safe(
-                                    context,
-                                    key,
-                                    { before: ':', after: ':' } as SafeOptions,
-                                  );
+        context,
+        key,
+        { before: ':', after: ':' } as SafeOptions,
+      );
       /* eslint-enable indent */
       if (nodeKey) {
         value += nodeKey;
@@ -123,10 +123,10 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
           const isLastItem: boolean = (i === (vals.length - 1));
           /* eslint-disable indent */
           const nodeFileName: string = safe(
-                                              context, // todo: 'context' -> 'state' (see: https://github.com/syntax-tree/mdast-util-to-markdown/commit/e812c7954f8b8ea5dd68476c856cbfd7cc4c442b)
-                                              (<camlExtension.WikiAttrData> vals[i]).filename,
-                                              { before: '[', after: ']' } as SafeOptions,
-                                            );
+            context, // todo: 'context' -> 'state' (see: https://github.com/syntax-tree/mdast-util-to-markdown/commit/e812c7954f8b8ea5dd68476c856cbfd7cc4c442b)
+            (<camlExtension.WikiAttrData> vals[i]).filename,
+            { before: '[', after: ']' } as SafeOptions,
+          );
           /* eslint-enable indent */
           // single item or list comma-separated
           if ((vals.length === 1) || (listKind === 'comma')) {
@@ -150,10 +150,10 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
           const isLastItem: boolean = (i === (vals.length - 1));
           /* eslint-disable indent */
           const nodeValue: string = safe(
-                                          context,
-                                          camlItem.string,
-                                          { before: '[', after: ']' } as SafeOptions,
-                                        );
+            context,
+            camlItem.string,
+            { before: '[', after: ']' } as SafeOptions,
+          );
           /* eslint-enable indent */
           // single item or list comma-separated
           if ((vals.length === 1) || (listKind === 'comma')) {
