@@ -17,5 +17,6 @@
     "test:micromark-extension-caml": "cd micromark-extension-caml && yarn test",
     "test:remark-caml": "cd remark-caml && yarn test",
     "test:mdast-util-caml": "cd mdast-util-caml && yarn test"
-  }
+  },
+  "packageManager": "yarn@4.18.1"
 }
