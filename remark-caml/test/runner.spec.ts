@@ -22,6 +22,7 @@ const mockOpts: Partial<camlExtension.CamlOptions> = makeMockOptsForRenderOnly()
 
 function runMkdnToMdast(contextMsg: string, tests: TestCaseMdast[]): void {
   context(contextMsg, () => {
+
     let i: number = 0;
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
@@ -47,11 +48,13 @@ function runMkdnToMdast(contextMsg: string, tests: TestCaseMdast[]): void {
         assert.strictEqual(visited, true);
       });
     }
+
   });
 }
 
 function runMdastToMkdn(contextMsg: string, tests: TestCaseMdast[]): void {
   context(contextMsg, () => {
+
     let i: number = 0;
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
@@ -78,6 +81,7 @@ function runMdastToMkdn(contextMsg: string, tests: TestCaseMdast[]): void {
         assert.strictEqual(actlMkdn, expdMkdn);
       });
     }
+
   });
 }
 

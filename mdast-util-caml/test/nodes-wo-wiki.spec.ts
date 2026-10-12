@@ -25,6 +25,7 @@ let i: number = 0;
 
 function runFromMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
   context(contextMsg, () => {
+
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
       it(desc, () => {
@@ -53,11 +54,13 @@ function runFromMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
         assert.strictEqual(visited, true);
       });
     }
+
   });
 }
 
 function runToMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
   context(contextMsg, () => {
+
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
       it(desc, () => {
@@ -86,11 +89,13 @@ function runToMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
         assert.strictEqual(actlMkdn, expdMkdn);
       });
     }
+
   });
 }
 
 function runInitAttrBox(contextMsg: string, tests: TestCaseMdastBuilder[]): void {
   context(contextMsg, () => {
+
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
       it(desc, () => {
@@ -114,6 +119,7 @@ function runInitAttrBox(contextMsg: string, tests: TestCaseMdastBuilder[]): void
         assert.deepStrictEqual(actlOutNode, expdOutNode);
       });
     }
+
   });
 }
 

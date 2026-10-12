@@ -75,6 +75,7 @@ function normalizeQuoteEntities(html: string): string {
 // the shared case objects are never mutated).
 export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<string, string>, wikiExt?: any): void {
   context(contextMsg, () => {
+
     let i: number = 0;
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
@@ -88,5 +89,6 @@ export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<
         );
       });
     }
+
   });
 }
