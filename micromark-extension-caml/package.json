@@ -30,7 +30,7 @@
     "doc": "doc",
     "pretest": "yarn rebuild",
     "test": "nyc mocha",
-    "ci": "yarn test && yarn lint && yarn format"
+    "ci": "yarn test && yarn lint && yarn format && yarn doc"
   },
   "dependencies": {
     "@wikibonsai/caml": "^0.0.12",
