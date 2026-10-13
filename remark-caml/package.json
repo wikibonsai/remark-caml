@@ -43,7 +43,7 @@
     "@wikibonsai/caml-spec": "portal:../../../base/caml/spec",
     "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
     "@wikibonsai/remark-wikirefs": "portal:../../remark-wikirefs/remark-wikirefs",
-    "@wikibonsai/soil-kit": "portal:../../../base/soil-kit",
+    "@wikibonsai/soil-kit": "portal:../../../base/soil-kit/ts",
     "@wikibonsai/wikirefs-spec": "portal:../../../base/wikirefs/spec",
     "babel-plugin-istanbul": "^6.1.1",
     "defu": "^6.1.7",

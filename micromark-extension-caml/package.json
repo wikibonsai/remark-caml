@@ -46,7 +46,7 @@
     "@babel/preset-typescript": "^7.26.0",
     "@wikibonsai/caml-spec": "portal:../../../base/caml/spec",
     "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
-    "@wikibonsai/soil-kit": "portal:../../../base/soil-kit",
+    "@wikibonsai/soil-kit": "portal:../../../base/soil-kit/ts",
     "@wikibonsai/wikirefs-spec": "portal:../../../base/wikirefs/spec",
     "babel-plugin-istanbul": "^6.1.1",
     "micromark": "^3.1.0"
