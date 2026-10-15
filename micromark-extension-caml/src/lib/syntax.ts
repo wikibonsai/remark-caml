@@ -351,8 +351,8 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
       } else if (code === codes.rightSquareBracket && bracketDepth > 0) {
         bracketDepth--;
       }
-      // labelled wikilinks are typed wikilinks, not attrs
-      if (code === codes.verticalBar && bracketDepth >= 2) {
+      // labelled / headered wikilinks are typed wikilinks, not attrs
+      if ((code === codes.verticalBar || code === codes.numberSign) && bracketDepth >= 2) {
         return nok(code);
       }
       // continue

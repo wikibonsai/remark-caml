@@ -74,3 +74,26 @@ describe('micromark-extension-caml', () => {
   it.skip('html -> mkdn; precision newlines');
 
 });
+
+// a wikiref VALUE carrying a #header or |label demotes the line to a typed inline
+// wikilink (per wikirefs-spec), NOT a caml attr — so it must NOT render an attrbox.
+// (the |label half was already handled; the #header half was the bug.)
+// NB: the FULL handoff classification (incl. trailing-content demotions + invalid-'[['
+// stays-attr) is pinned by camlWikiParseCases in remark-caml's spec conformance
+// (remark-caml/test/render-w-wiki.spec.ts), which runs this tokenizer.
+describe('micromark-extension-caml: header/label demotes to a typed wikilink (no attrbox)', () => {
+  const render = (mkdn: string): string =>
+    micromark(mkdn, { extensions: [syntaxCaml()], htmlExtensions: [htmlCaml(mockOpts)] } as any);
+
+  it('a |label ref value renders no attrbox', () => {
+    assert.ok(!render(':test::[[a|b]]\n').includes('attrbox'));
+  });
+
+  it('a #header ref value renders no attrbox', () => {
+    assert.ok(!render(':test::[[a#h]]\n').includes('attrbox'));
+  });
+
+  it('a pure-ref value STILL renders an attrbox (control)', () => {
+    assert.ok(render(':test::[[a]]\n').includes('attrbox'));
+  });
+});
