@@ -69,12 +69,12 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     exit: exitCaml,
     resolveAll: resolveAttrs as Resolver,
   };
-  /* eslint-disable indent */
+  /* eslint-disable @stylistic/indent */
   // hooks                            // w/ prefix
   const hooks: Code[] = ([] as Code[]).concat([codes.colon])
-  // w/out prefix
-    .concat(Object.values(keyUsableCharCodes));
-  /* eslint-enable indent */
+                                      // w/out prefix
+                                      .concat(Object.values(keyUsableCharCodes));
+  /* eslint-enable @stylistic/indent */
   // SPIKE: as a *document* construct, caml must NOT share a hook code with a core
   // container, or it hijacks / corrupts the container stack: '>' (blockquote) and the
   // list bullets '-' '*' '+'. none of these can legitimately start a caml key, so

@@ -11,18 +11,18 @@ import { unprefixedListMkdnCases } from './unprefixed-list-mkdn';
 
 import { mdastAttrBoxCases } from './mdast-attrbox-builder';
 
-/* eslint-disable indent */
+/* eslint-disable @stylistic/indent */
 const mdastSingleCases   : TestCaseMdast[] = ([] as TestCaseMdast[]).concat(prefixedSingleCases)
-  .concat(unprefixedSingleCases);
+                                                                    .concat(unprefixedSingleCases);
 const mdastListCommaCases: TestCaseMdast[] = ([] as TestCaseMdast[]).concat(prefixedListCommaCases)
-  .concat(unprefixedListCommaCases);
+                                                                    .concat(unprefixedListCommaCases);
 const mdastListMkdnCases : TestCaseMdast[] = ([] as TestCaseMdast[]).concat(prefixedListMkdnCases)
-  .concat(unprefixedListMkdnCases);
+                                                                    .concat(unprefixedListMkdnCases);
 const mdastCases         : TestCaseMdast[] = ([] as TestCaseMdast[]).concat(mdastSingleCases)
-  .concat(mdastListCommaCases)
-  .concat(mdastListMkdnCases);
+                                                                    .concat(mdastListCommaCases)
+                                                                    .concat(mdastListMkdnCases);
 const mdastBuilderCases  : TestCaseMdastBuilder[] = ([] as TestCaseMdastBuilder[]).concat(mdastAttrBoxCases);
-/* eslint-enable indent */
+/* eslint-enable @stylistic/indent */
 
 // export
 
