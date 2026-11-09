@@ -5,7 +5,8 @@ import type { CamlTestCase } from '@wikibonsai/caml-spec';
 import { camlCases } from '@wikibonsai/caml-spec';
 // wiki-value resolvers come from the shared wikirefs-spec fixture data — a caml
 // wiki attr value is a wikiref, resolved exactly the way wikirefs tests resolve.
-import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
+import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
+import { makeMockOptsForRenderOnly, wikiMixedCases } from '@wikibonsai/wikirefs-spec';
 
 import type { CamlOptions } from '../src/util/types';
 import { htmlCaml, syntaxCaml } from '../src';
@@ -77,7 +78,6 @@ describe('micromark-extension-caml', () => {
 
 // a wikiref VALUE carrying a #header or |label demotes the line to a typed inline
 // wikilink (per wikirefs-spec), NOT a caml attr — so it must NOT render an attrbox.
-// (the |label half was already handled; the #header half was the bug.)
 // NB: the FULL handoff classification (incl. trailing-content demotions + invalid-'[['
 // stays-attr) is pinned by camlWikiParseCases in remark-caml's spec conformance
 // (remark-caml/test/render-w-wiki.spec.ts), which runs this tokenizer.
@@ -96,4 +96,28 @@ describe('micromark-extension-caml: header/label demotes to a typed wikilink (no
   it('a pure-ref value STILL renders an attrbox (control)', () => {
     assert.ok(render(':test::[[a]]\n').includes('attrbox'));
   });
+});
+
+// the shared SAME-LINE fall-through cases from wikirefs-spec (mixed.ts): an attr-shaped
+// line that is actually a typed wikilink. the micromark tokenizer must decline each
+// (render NO attrbox) so wikirefs owns the ref. Mirrors lezer-caml's w-wiki.spec.ts —
+// same filter, same intent, asserted here via the rendered html (no attrbox). excluded:
+// footnote rows (a gfm-render concern, covered in the wikirefs parsers), caml:false rows
+// (caml legitimately eats them), and multi-line "link on a later line" rows (the empty
+// `: key ::` is a separate key-only line, legitimately an in-progress attr).
+describe('micromark-extension-caml: same-line wikiattr -> wikilink fall-throughs (no attrbox)', () => {
+  const render = (mkdn: string): string =>
+    micromark(mkdn, { extensions: [syntaxCaml()], htmlExtensions: [htmlCaml(mockOpts)] } as any);
+
+  const declineCases: WikiRefTestCase[] = wikiMixedCases.filter((tc) =>
+    tc.descr.includes('fall-through; wikiattr -> wikilink')
+    && !tc.descr.includes('footnote')
+    && tc.caml !== false
+    && !tc.mkdn.includes('\n\n'));
+
+  for (const tc of declineCases) {
+    it(`declines (spec): ${tc.descr}`, () => {
+      assert.ok(!render(tc.mkdn).includes('attrbox'));
+    });
+  }
 });
