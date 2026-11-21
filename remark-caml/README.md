@@ -139,6 +139,8 @@ A boolean property that toggles parsing and rendering attrs on/off.
 
 A boolean property that toggles rendering attrs on/off. This is useful in the scenario where attrs are used for metadata and not for display purposes; like a yaml-stand-in.
 
+Rendering is for html output. With `render: true`, the attrs are collected into one `attrbox` node at the top of the tree, which `remark-stringify` cannot serialize. For markdown output (mkdn -> mkdn), set `render: false`: each attr stays in place and serializes back to caml.
+
 #### `cssNames`
 
 CSS classnames may be overridden here.
