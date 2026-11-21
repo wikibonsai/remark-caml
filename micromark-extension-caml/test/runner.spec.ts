@@ -18,17 +18,29 @@ let mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
 // as its own attrbox, in place. attrbox COLLECTION -- merging adjacent attrs into one
 // attrbox and hoisting it to the document top -- is a tree-level operation that lives in
 // mdast-util-caml; the full remark-caml pipeline does it and passes these rows. This
-// standalone compiler does not, so those are KNOWN LIMITATIONS: skipped with a reason,
-// not asserted. We do NOT transform the expected html to match the in-place output --
-// that would fake-pass and bless the broken behavior as correct.
+// standalone compiler does not and will not (a syntax extension never sees the whole
+// document), so those rows are OUT OF SCOPE here: skipped with a reason, not asserted.
+// We do NOT transform the expected html to match the in-place output -- that would
+// fake-pass and bless the broken behavior as correct.
 //   - hoist: an attr after a block construct should hoist to the top; renders in place.
 //   - merge: adjacent attrs should form one attrbox; each renders its own.
+//   - key merge: repeated keys should merge into one list; each renders its own.
 function shouldSkip(descr: string): string | null {
   if (/; (immediate )?after$/.test(descr)) {
-    return 'KNOWN: attrbox-hoist not implemented — micromark renders in-place, spec hoists to top (mdast-util-caml hoists)';
+    return 'OUT OF SCOPE: attrs hoist to the document top at the tree level; '
+      + 'the standalone compiler renders each attr in place (remark-caml covers this row)';
   }
-  if (descr.includes('adjacent') || descr.includes('next attr separate') || descr.includes('pretty; multi')) {
-    return 'KNOWN: attrbox-merge not implemented — micromark renders per-attr, spec merges into one attrbox (mdast-util-caml merges)';
+  if (descr.includes('key merge')) {
+    return 'OUT OF SCOPE: a repeated key merges into one list across the document; '
+      + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
+  }
+  const isMerge: boolean = descr.includes('adjacent')
+    || descr.includes('next attr separate')
+    || descr.includes('pretty; multi')
+    || descr.includes('before another attr');
+  if (isMerge) {
+    return 'OUT OF SCOPE: adjacent attrs merge into one attrbox at the tree level; '
+      + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
   }
   return null;
 }
