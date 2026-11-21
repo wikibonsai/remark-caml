@@ -56,10 +56,14 @@ export function fromMarkdownCaml(this: any, opts?: Partial<camlExtension.CamlOpt
     }
   }
 
-  // note: leaving this here to close the token
-  function exitAttrBox (this: CompileContext, token: Token) {
-    this.exit(token as any) as Node as unknown as AttrBoxDataNode;
-    return;
+  function exitAttrBox (this: CompileContext, token: Token): void {
+    const node: AttrBoxDataNode = this.exit(token as any) as Node as unknown as AttrBoxDataNode;
+    // empty value: a key with no value tokens resolves '' (null)
+    if (node.data && node.data.items) {
+      for (const items of Object.values(node.data.items)) {
+        if (items.length === 0) { items.push(caml.resolve('')); }
+      }
+    }
   }
 
   // util

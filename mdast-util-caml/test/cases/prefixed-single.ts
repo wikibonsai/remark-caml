@@ -36,4 +36,10 @@ export const prefixedSingleCases: TestCaseMdast[] = [
       },
     },
   },
+  {
+    descr: 'prefixed; single; no val; empty value is null',
+    mkdn: ':attrtype::\n',
+    node: attrboxDataNode['null'],
+    opts: {},
+  },
 ];

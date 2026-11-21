@@ -100,6 +100,12 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
     // render attrbox html
     const keys = Object.keys(attrs);
     if (keys.length === 0) return;
+    // empty value: a key with no value tokens resolves '' (null)
+    for (const key of keys) {
+      if ((attrs[key] as AttrDataPrimitive[]).length === 0) {
+        (attrs[key] as AttrDataPrimitive[]).push(caml.resolve(''));
+      }
+    }
     this.raw('<aside class="' + cssNames.attrbox + '">\n');
     this.raw('<dl>\n');
     for (const key of keys) {

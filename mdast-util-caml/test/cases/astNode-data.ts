@@ -18,6 +18,21 @@ export const attrboxDataNodeSingle: AttrBoxDataNode = {
   },
 };
 
+export const attrboxDataNodeNull: AttrBoxDataNode = {
+  type: 'attrbox-data',
+  data: {
+    items: {
+      'attrtype': [
+        {
+          type: 'null',
+          string: '',
+          value: null,
+        },
+      ],
+    },
+  },
+};
+
 export const attrboxDataNodeList: AttrBoxDataNode = {
   type: 'attrbox-data',
   data: {
@@ -91,6 +106,7 @@ export const attrboxDataNodeMerge2C: AttrBoxDataNode = {
 
 export const attrboxDataNode = {
   single: attrboxDataNodeSingle,
+  null: attrboxDataNodeNull,
   list: attrboxDataNodeList,
   'merge-1a': attrboxDataNodeMerge1A,
   'merge-1b': attrboxDataNodeMerge1B,

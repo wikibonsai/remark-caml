@@ -30,4 +30,17 @@ export const unprefixedSingleCases: TestCaseMdast[] = [
       },
     },
   },
+  {
+    descr: 'unprefixed; single; no val; empty value is null',
+    mkdn: 'attrtype::\n',
+    node: attrboxDataNode['null'],
+    opts: {
+      attrs: {
+        toMarkdown: {
+          prefixed: false,
+          listKind: 'comma',
+        },
+      },
+    },
+  },
 ];

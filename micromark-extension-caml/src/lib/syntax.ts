@@ -57,7 +57,8 @@ interface CamlContainerState {
 // camlValTxt token -- html.ts sliceSerialize's it whole). subsequent '- item' lines
 // are handled one-per-line in `continuation` (each its own camlValTxt token). the
 // bare-key case (`key::\n- item`) can't be resolved on line 1 alone, so open does a
-// non-consuming lookahead for a '- ' first item; if absent, open noks (no attr).
+// non-consuming lookahead for a '- ' first item; if absent, the attr opens with an
+// empty value.
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
@@ -246,16 +247,15 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
         effects.exit(UnifiedTypeToken.whitespace);
         return forkKind;
       }
-      // mkdn list: bare key on line 1, value(s) on the following '- item' line(s).
-      // we can't confirm the list from line 1 alone, so lookahead (non-consuming)
-      // for a '- ' first item. if present -> open as an mkdn-list container (value
-      // lines claimed by `continuation`). if absent -> nok (this is NOT an attr;
-      // line 1 falls back to markdown so `key::\n> quote` / `key::\n---` work).
+      // bare key: lookahead (non-consuming) for a '- ' first item. if present -> open
+      // as an mkdn-list container (value lines claimed by `continuation`). if absent
+      // -> an empty-value attr (html.ts resolves it to null); continuation releases
+      // the next line, so `key::\n> quote` / `key::\n---` still form after it.
       if (markdownLineEnding(code) || code === codes.eof) {
         return effects.check(
           { partial: true, tokenize: lookaheadListItem as any },
           onListConfirmed,
-          nok,
+          onEmptyValue,
         )(code);
       }
       // multi-line string indicator (>, |, >-, >+, |-, |+): a single block-scalar
@@ -281,6 +281,12 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     function onListConfirmed (code: Code): State | void {
       state.isListMkdn = true;
       // a bare key with a list is a valid attr even though open emitted no value.
+      hasValue = true;
+      return done(code);
+    }
+
+    // bare key with no '- item' list: a valid attr with an empty value (no camlValTxt).
+    function onEmptyValue (code: Code): State | void {
       hasValue = true;
       return done(code);
     }

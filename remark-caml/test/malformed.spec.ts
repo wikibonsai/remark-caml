@@ -57,53 +57,47 @@ describe('remark-caml: malformed', () => {
   runMalformed('degrades gracefully on malformed input', [
     // 1
     {
-      descr: 'attr; key no value; no crash',
-      mkdn: ': key ::\n',
-      passthrough: [': key ::'],
-    },
-    // 2
-    {
       descr: 'attr; value no key; no crash',
       mkdn: ':: value\n',
       passthrough: [':: value'],
     },
-    // 3
+    // 2
     {
       descr: 'attr; unclosed wiki list; no crash',
       mkdn: ': key :: [[\n',
       // caml builds the attrbox; the unclosed wiki value survives as a string span.
       passthrough: ['key', '[['],
     },
-    // 4
+    // 3
     {
       descr: 'attr; absurdly long value; no crash; completes',
       // mild ReDoS smoke -- must complete within mocha's default timeout.
       mkdn: ': key :: ' + 'a'.repeat(10000) + '\n',
     },
-    // 5
+    // 4
     {
       descr: 'attr; html-significant chars; no crash; escaping not asserted',
       // escaping deliberately NOT asserted -- only that the render path survives.
       mkdn: ': key :: <script>alert(1)</script>\n',
     },
-    // 6
+    // 5
     {
       descr: 'attr; quoted key and value; no crash',
       mkdn: ': "key" :: \'value\'\n',
       passthrough: ['"key"', '\'value\''],
     },
-    // 7
+    // 6
     {
       descr: 'attr; bare markers; no crash',
       mkdn: ':\n::\n: :: :\n',
       passthrough: [':'],
     },
-    // 8
+    // 7
     {
       descr: 'mixed; interrupted syntax mid-document; no crash',
       mkdn: 'some prose\n: key :: value\n: broken ::\nmore prose\n',
-      // the valid line builds an attrbox; surrounding prose + the broken line pass through.
-      passthrough: ['key', 'value', 'some prose', 'more prose', ': broken ::'],
+      // both attr lines build an attrbox; the surrounding prose passes through.
+      passthrough: ['key', 'value', 'some prose', 'more prose'],
     },
   ]);
 
