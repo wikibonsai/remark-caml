@@ -84,7 +84,7 @@ export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<
         const actlHtml: string = String(processor.processSync(test.mkdn));
         const expdHtml: string = (overrides && (test.descr in overrides)) ? overrides[test.descr] : remarkifyHtml(test.html);
         assert.strictEqual(
-          normalizeQuoteEntities(actlHtml.replace(/\n/g, '').replace(/<div>\s*<\/div>/g, '')),
+          normalizeQuoteEntities(actlHtml.replace(/\n/g, '')),
           normalizeQuoteEntities(expdHtml.replace(/\n/g, '')),
         );
       });

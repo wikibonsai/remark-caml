@@ -32,8 +32,20 @@ export function remarkCaml(this: any, opts?: Partial<camlExtension.CamlOptions>)
   return function (tree: Uni.Parent): void {
     if (doRenderAttrBox) {
       const attrbox: camlUtil.AttrBoxNode | undefined = camlUtil.initAttrBox(tree, opts);
-      // place attrbox at the beginning of the tree content
-      if (attrbox !== undefined) { tree.children.unshift(attrbox); }
+      if (attrbox !== undefined) {
+        // the attrbox now holds every attr: drop the in-place data nodes
+        // (html renders them as empty divs)
+        removeAttrBoxData(tree);
+        // place attrbox at the beginning of the tree content
+        tree.children.unshift(attrbox);
+      }
     }
   };
+}
+
+function removeAttrBoxData(parent: Uni.Parent): void {
+  parent.children = parent.children.filter((child: Uni.Node) => child.type !== 'attrbox-data');
+  for (const child of parent.children) {
+    if ('children' in child) { removeAttrBoxData(child as Uni.Parent); }
+  }
 }

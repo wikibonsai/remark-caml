@@ -3,6 +3,7 @@ import { Processor, unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
+import remarkStringify from 'remark-stringify';
 
 import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
@@ -57,6 +58,26 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
         `expected a wiki string span (resolvers ignored), got:\n${html}`,
       );
       assert.ok(!/href=/.test(html), 'no href even with resolvers');
+    });
+
+  });
+
+  describe('attrbox-data nodes', () => {
+
+    it('render on; the attrbox replaces the in-place data nodes', () => {
+      const processor: Processor = unified().use(remarkParse).use(remarkCaml);
+      const tree: any = processor.runSync(processor.parse('prose\n: key :: value\nmore\n'));
+      let found: boolean = false;
+      visitNodeType(tree, 'attrbox-data', () => { found = true; });
+      assert.strictEqual(found, false);
+      assert.strictEqual(tree.children[0].type, 'attrbox');
+    });
+
+    it('render off; data nodes stay in place for the markdown round trip', () => {
+      const processor: Processor = unified().use(remarkParse)
+        .use(remarkCaml, { attrs: { render: false } }).use(remarkStringify);
+      const mkdn: string = String(processor.processSync('prose\n: key :: value\nmore\n'));
+      assert.strictEqual(mkdn, 'prose\n\n:key::value\n\n\nmore\n');
     });
 
   });
