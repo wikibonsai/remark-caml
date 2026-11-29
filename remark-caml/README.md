@@ -110,6 +110,41 @@ Which in turn will generate the following `attrbox` node:
 
 For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
 
+## System
+
+The plugin registers the syntax extension from [micromark-extension-caml](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) and the from-markdown and to-markdown extensions from [mdast-util-caml](https://github.com/wikibonsai/remark-caml/tree/master/mdast-util-caml) on the processor, then its transformer merges every `attrbox-data` node into one `attrbox` at the top of the tree and drops the in-place data nodes. It also sets an `attrBox` flag on the processor data so a co-registered [remark-wikirefs](https://github.com/wikibonsai/remark-wikirefs) leaves attr block parsing to this plugin.
+
+```mermaid
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:pkg mext = micromark-extension-caml
+%% wb:pkg mutil = mdast-util-caml
+%% wb:role amber = writes state
+%% wb:role purple = owns state
+flowchart BT
+    consumers["<b>consumers</b><br/>own the unified processor and the tree"]
+
+    plugin["<b>remarkCaml</b><br/>attacher registers the extensions; transformer hoists every attr into one attrbox<br/>owns: attrBox flag and the extension lists on the processor data<hr/><i>src/index.ts</i>"]
+
+    warn["<b>remarkV13Warning</b><br/>one-shot console warning for a remark older than v13<br/>owns: warningIssued<hr/><i>src/warn.ts</i>"]
+
+    mext["<b>micromark-extension-caml</b><br/>syntaxCaml and the option types"]
+    mutil["<b>mdast-util-caml</b><br/>fromMarkdownCaml, toMarkdownCaml, initAttrBox"]
+
+    consumers -->|"options, processor, tree"| plugin
+    plugin -->|"tree with one attrbox"| consumers
+    plugin -->|"processor"| warn
+    plugin -->|"options"| mext
+    plugin -->|"options, tree"| mutil
+    mutil -->|"attrbox node"| plugin
+
+    style plugin stroke:#c99a2e,stroke-width:2px,fill:none
+    style warn stroke:#9b7fc7,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
+    style mext stroke-dasharray:6 4,fill:none
+    style mutil stroke-dasharray:6 4,fill:none
+```
+
 ## Options
 
 ```js

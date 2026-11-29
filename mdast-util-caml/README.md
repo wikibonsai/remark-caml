@@ -113,6 +113,52 @@ Data nodes like this are then extracted after render, are merged, and a single a
 
 For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
 
+## System
+
+The from-markdown extension turns the token stream from [micromark-extension-caml](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) into one `attrbox-data` node per attr, the attrbox builder merges every `attrbox-data` node in a tree into one renderable `attrbox` tree, and the to-markdown extension serializes `attrbox-data` nodes back to caml attrs. Values resolve through [caml](https://github.com/wikibonsai/caml); key slugs come from [twine-utils](https://github.com/wikibonsai/twine-utils).
+
+```mermaid
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:pkg mext = micromark-extension-caml
+%% wb:pkg caml = caml
+%% wb:pkg twine = twine-utils
+%% wb:role blue = stateless compute
+%% wb:role amber = writes state
+flowchart BT
+    consumers["<b>consumers</b><br/>own the from-markdown and to-markdown calls and the tree"]
+
+    subgraph utils[" "]
+        fromMarkdown["<b>fromMarkdownCaml</b><br/>from-markdown extension: builds an attrbox-data node per attr<br/>owns: curKey on the compile data<hr/><i>src/lib/fromMarkdown.ts, src/util/types.ts</i>"]
+        attrbox["<b>initAttrBox</b><br/>merges every attrbox-data node into one attrbox tree with hast hints<br/>owns: nothing<hr/><i>src/lib/attrbox.ts, src/util/const.ts, src/util/types.ts</i>"]
+        toMarkdown["<b>toMarkdownCaml</b><br/>to-markdown extension: serializes attrbox-data nodes to caml attrs<br/>owns: nothing<hr/><i>src/lib/toMarkdown.ts</i>"]
+    end
+
+    mext["<b>micromark-extension-caml</b><br/>the attr token names and option types"]
+    caml["<b>caml</b><br/>the value resolver"]
+    twine["<b>twine-utils</b><br/>slugs"]
+
+    consumers -->|"options"| utils
+    consumers -->|"attrBox, attrKey, attrVal tokens"| fromMarkdown
+    consumers -->|"tree"| attrbox
+    consumers -->|"attrbox-data nodes"| toMarkdown
+    utils -->|"attrbox-data nodes, attrbox node, markdown"| consumers
+
+    fromMarkdown -.-> mext
+    fromMarkdown -.-> caml
+    attrbox -.-> mext
+    attrbox -.-> twine
+    toMarkdown -.-> mext
+    toMarkdown -.-> caml
+
+    style utils stroke:#5a8fd6,stroke-width:2px,fill:none
+    style fromMarkdown stroke:#c99a2e,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
+    style mext stroke-dasharray:6 4,fill:none
+    style caml stroke-dasharray:6 4,fill:none
+    style twine stroke-dasharray:6 4,fill:none
+```
+
 ## Options
 
 ```js

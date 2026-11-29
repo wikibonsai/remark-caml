@@ -59,3 +59,41 @@ For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree
 ### Options Descriptions
 
 See [`remark-caml` readme](https://github.com/wikibonsai/remark-caml#options-descriptions) for option descriptions.
+
+## System
+
+The syntax extension tokenizes each caml attr as a document construct and names the tokens the html extension listens for; the html extension collects each attr's keys and values on the compile data and renders them as an attrbox in place. Attr markers, key and value character rules, and value resolution come from [caml](https://github.com/wikibonsai/caml); key slugs and html escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
+
+```mermaid
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:pkg caml = caml
+%% wb:pkg twine = twine-utils
+%% wb:role blue = stateless compute
+%% wb:role amber = writes state
+flowchart BT
+    consumers["<b>consumers</b><br/>own the micromark call and its extension lists"]
+
+    subgraph extensions[" "]
+        syntax["<b>syntaxCaml</b><br/>document construct: tokenizes keys, values, comma lists, item lines, and block scalars<br/>owns: nothing<hr/><i>src/lib/syntax.ts, src/util/const.ts, src/util/types.ts</i>"]
+        html["<b>htmlCaml</b><br/>html extension: renders each attr as an attrbox in place<br/>owns: attrStack and curKey on the compile data<hr/><i>src/lib/html.ts, src/util/types.ts</i>"]
+    end
+
+    caml["<b>caml</b><br/>the attr grammar and value resolver"]
+    twine["<b>twine-utils</b><br/>slugs and html escaping"]
+
+    consumers -->|"options"| extensions
+    consumers -->|"markdown"| syntax
+    syntax -->|"attrBox, attrKey, attrVal tokens"| html
+    html -->|"html"| consumers
+
+    syntax -.-> caml
+    html -.-> caml
+    html -.-> twine
+
+    style extensions stroke:#5a8fd6,stroke-width:2px,fill:none
+    style html stroke:#c99a2e,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
+    style caml stroke-dasharray:6 4,fill:none
+    style twine stroke-dasharray:6 4,fill:none
+```
