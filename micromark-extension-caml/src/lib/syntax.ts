@@ -1,4 +1,8 @@
-import type { Code, Extension, Point } from 'micromark-util-types';
+/**
+ * micromark syntax extension for caml attrs: a document (container) construct that
+ * tokenizes `: key :: value` lines, comma lists, `- item` value lines, and block scalars.
+ */
+import type { Code, Construct, Extension, Point } from 'micromark-util-types';
 import { ConstructRecord } from 'micromark/dev/lib/create-tokenizer';
 import { codes } from 'micromark-util-symbol/codes';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -36,7 +40,7 @@ const keyMarker: string = caml.CONST.MARKER.COL;
 // stray newlines before the attrbox. an unknown type has no compiler handler (emits
 // nothing); the block's raw text is still captured by the enclosing camlValTxt token
 // via sliceSerialize (position-based), so resolve() sees the whole block.
-const camlValLineEnding = 'camlValLineEnding';
+const camlValLineEnding: string = 'camlValLineEnding';
 
 // cross-line state carried on `self.containerState` (micromark restores it per line).
 interface CamlContainerState {
@@ -44,26 +48,22 @@ interface CamlContainerState {
   isListMkdn?: boolean; // this attr expects '- item' value lines on subsequent lines
 }
 
-// SPIKE: caml as a micromark *container* (document) construct rather than a *flow*
-// construct. the flow version needed `concrete: true` (to keep same-line + comma
-// value parsing from being pierced), but `concrete` eats the line-ending and
-// suppresses container interruption -> the MANGLE (`key::\n> quote` merges lines,
-// destroys the blockquote). as a container, caml's `continuation` is checked BEFORE
-// new-container detection: it *claims* '- item' value lines and *releases* '> quote'
-// / '---' / plain lines so blockquote / setext form naturally. no `concrete` needed.
+// caml is a micromark container (document) construct: its `continuation` runs BEFORE
+// new-container detection, so it claims '- item' value lines and releases '> quote',
+// '---' and plain lines, letting blockquote / setext form naturally without `concrete`.
 //
-// line-1 (single value, comma list, multi-line block scalar) is handled in `tokenize`
-// (open), which may span lines for a block scalar (the value is one contiguous
-// camlValTxt token -- html.ts sliceSerialize's it whole). subsequent '- item' lines
-// are handled one-per-line in `continuation` (each its own camlValTxt token). the
-// bare-key case (`key::\n- item`) can't be resolved on line 1 alone, so open does a
-// non-consuming lookahead for a '- ' first item; if absent, the attr opens with an
-// empty value.
+// line 1 (single value, comma list, block scalar) is handled in `tokenize` (open); a
+// block scalar spans lines as one camlValTxt token (html.ts sliceSerialize's it whole).
+// later '- item' lines are handled one per line in `continuation` (one camlValTxt each).
+// a bare key (`key::\n- item`) needs a non-consuming lookahead for a '- ' first item;
+// if absent, the attr opens with an empty value.
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
+/** micromark syntax extension: tokenizes caml attrs as a document construct. */
+export const syntaxCaml = (function (
+  opts?: Partial<CamlOptions>, // eslint-disable-line @typescript-eslint/no-unused-vars
+): Extension {
   const document: ConstructRecord = {} as ConstructRecord;
-  const construct = {
+  const construct: Construct = {
     name: 'caml',
     tokenize: tokenizeCamlOpen as Tokenizer,
     continuation: { tokenize: tokenizeCamlContinuation as Tokenizer },
@@ -76,7 +76,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
                                       // w/out prefix
                                       .concat(Object.values(keyUsableCharCodes));
   /* eslint-enable @stylistic/indent */
-  // SPIKE: as a *document* construct, caml must NOT share a hook code with a core
+  // as a *document* construct, caml must NOT share a hook code with a core
   // container, or it hijacks / corrupts the container stack: '>' (blockquote) and the
   // list bullets '-' '*' '+'. none of these can legitimately start a caml key, so
   // drop them from the hooks.
@@ -91,7 +91,7 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
 
   // construct functions
 
-  function resolveAttrs(this: Resolver, events: Event[], context: TokenizeContext): Event[] {
+  function resolveAttrs(this: Resolver, events: Event[]): Event[] {
     // current index
     let index: number = -1;
 
@@ -128,7 +128,12 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
 
   // OPEN (line 1): key + same-line value / comma list / multi-line block, OR bare key
   // followed (lookahead) by a '- item' list first line.
-  function tokenizeCamlOpen (this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
+  function tokenizeCamlOpen (
+    this: TokenizeContext,
+    effects: Effects,
+    ok: State,
+    nok: State,
+  ): State {
     // skip '@typescript-eslint/no-this-alias'
     // eslint-disable-next-line
     const self: TokenizeContext = this;
@@ -439,7 +444,12 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
   // CONTINUATION: runs at the start of each subsequent line. only mkdn-list attrs
   // continue (claiming '- item' value lines). everything else releases the line
   // (nok) so blockquotes / thematic breaks / paragraphs form after the attr.
-  function tokenizeCamlContinuation (this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
+  function tokenizeCamlContinuation (
+    this: TokenizeContext,
+    effects: Effects,
+    ok: State,
+    nok: State,
+  ): State {
     // eslint-disable-next-line
     const self: TokenizeContext = this;
     const state: CamlContainerState = (self.containerState || {}) as CamlContainerState;
@@ -632,7 +642,12 @@ export const syntaxCaml = (function (opts?: Partial<CamlOptions>): Extension {
     }
   }
 
-  function consumeMultiLineLineEnding(this: Tokenizer, effects: Effects, ok: State, nok: State): State {
+  function consumeMultiLineLineEnding(
+    this: Tokenizer,
+    effects: Effects,
+    ok: State,
+    nok: State,
+  ): State {
     return start;
 
     function start (code: Code): State | void {

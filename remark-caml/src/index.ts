@@ -1,3 +1,4 @@
+/** remark-caml: the remark plugin that parses caml attrs and hoists them into one attrbox. */
 import type * as Uni from 'unist';
 
 import * as camlUtil from '@wikibonsai/mdast-util-caml';
@@ -6,9 +7,13 @@ import * as camlExtension from '@wikibonsai/micromark-extension-caml';
 import { remarkV13Warning } from './warn';
 
 
-export function remarkCaml(this: any, opts?: Partial<camlExtension.CamlOptions>) {
+/** remark plugin: parses caml attrs and hoists them into one attrbox at the top of the tree. */
+export function remarkCaml(
+  this: any,
+  opts?: Partial<camlExtension.CamlOptions>,
+): (tree: Uni.Parent) => void {
   const doRenderAttrBox: boolean = opts?.attrs?.render ?? true;
-  const data = this.data();
+  const data: Record<string, any> = this.data();
 
   // warn for earlier versions
   remarkV13Warning(this);
@@ -23,7 +28,7 @@ export function remarkCaml(this: any, opts?: Partial<camlExtension.CamlOptions>)
   add('fromMarkdownExtensions', camlUtil.fromMarkdownCaml(opts));
   add('toMarkdownExtensions', camlUtil.toMarkdownCaml(opts));
 
-  function add(field: string, value: any) {
+  function add(field: string, value: any): void {
     if (data[field]) { data[field].push(value); }
     else { data[field] = [value]; }
   }

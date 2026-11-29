@@ -3,6 +3,8 @@ import type {
   ConstructName,
   Context,
   Handle,
+  Handlers,
+  Options,
   SafeOptions,
 } from 'mdast-util-to-markdown';
 import { safe } from 'mdast-util-to-markdown/lib/util/safe.js';
@@ -21,7 +23,8 @@ interface ReqOpts {
   };
 }
 
-export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOptions> = {}) {
+/** mdast-util-to-markdown extension: serializes `attrbox-data` nodes back to caml attrs. */
+export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOptions> = {}): Options {
   // opts
   const defaults: ReqOpts = {
     attrs: {
@@ -60,7 +63,7 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
       // note: 'case-conversion' <-> caseConversion seems to not be working...
       'attrbox-data': handler as unknown as Handle,
       attrboxData: handler as unknown as Handle,
-    },
+    } as Partial<Handlers>,
   };
 
   function handler(
@@ -68,7 +71,7 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
     _: Uni.Parent | null | undefined,
     context: Context,
   ): string {
-    const exit = context.enter('attrbox' as ConstructName);
+    const exit: () => void = context.enter('attrbox' as ConstructName);
     const value: string = buildMkdn(node.data.items, context);
     exit();
     return value;
@@ -101,13 +104,11 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
     for (const [key, items] of Object.entries(attrs)) {
       const vals: (camlExtension.WikiAttrData | caml.CamlValData)[] = items as (camlExtension.WikiAttrData | caml.CamlValData)[];
       // key
-      /* eslint-disable indent */
       const nodeKey: string = safe(
         context,
         key,
         { before: ':', after: ':' } as SafeOptions,
       );
-      /* eslint-enable indent */
       if (nodeKey) {
         value += nodeKey;
         if (format === 'pad') { value += ' '; }
@@ -115,19 +116,17 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
         if (format === 'pad') { value += ' '; }
       }
       // values / items
-      for (let i = 0; i < (items as unknown as any).length; i++) {
+      for (let i: number = 0; i < (items as unknown as any).length; i++) {
         // todo: link to mdast-util-wikirefs instance
         // this interface is to help cut down on interdependencies between caml + wikirefs
         // [[wikilink]] (taken from mdast-util-wikirefs)
         if (vals[i].type === 'wiki') {
           const isLastItem: boolean = (i === (vals.length - 1));
-          /* eslint-disable indent */
           const nodeFileName: string = safe(
             context, // todo: 'context' -> 'state' (see: https://github.com/syntax-tree/mdast-util-to-markdown/commit/e812c7954f8b8ea5dd68476c856cbfd7cc4c442b)
             (<camlExtension.WikiAttrData> vals[i]).filename,
             { before: '[', after: ']' } as SafeOptions,
           );
-          /* eslint-enable indent */
           // single item or list comma-separated
           if ((vals.length === 1) || (listKind === 'comma')) {
             value += `[[${nodeFileName}]]`;
@@ -148,13 +147,11 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
         } else {
           const camlItem: caml.CamlValData = <caml.CamlValData> vals[i];
           const isLastItem: boolean = (i === (vals.length - 1));
-          /* eslint-disable indent */
           const nodeValue: string = safe(
             context,
             camlItem.string,
             { before: '[', after: ']' } as SafeOptions,
           );
-          /* eslint-enable indent */
           // single item or list comma-separated
           if ((vals.length === 1) || (listKind === 'comma')) {
             value += nodeValue;

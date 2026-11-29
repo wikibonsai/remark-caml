@@ -1,10 +1,14 @@
+/**
+ * micromark-extension-caml's own consts: the character codes a caml key may contain,
+ * the bullet check for `- item` value lines, and the token types the tokenizer emits.
+ */
 import type { Code } from 'micromark-util-types';
 import { codes } from 'micromark-util-symbol/codes';
 
 
 // modelled from: https://github.com/micromark/micromark/blob/main/packages/micromark-util-symbol/codes.js
 
-export const keyUsableCharCodes = {
+export const keyUsableCharCodes: { readonly [name: string]: number } = {
   space: 32,
   quotationMark: 34, // `"`
   numberSign: 35, // `#`
@@ -123,4 +127,25 @@ export const enum CamlToken {
   //
   camlListBullet    = 'camlListBullet',
   camlListComma     = 'camlListComma',
+}
+
+// `TokenType = keyof TokenTypeMap` must accept caml's token names at html `Handles` keys.
+// `attrBox` / `attrKey` / `attrVal` are the post-tokenization renames (see syntax.ts
+// resolveAttrs); the rest are the CamlToken members above plus the block scalar's
+// internal line ending.
+declare module 'micromark-util-types' {
+  interface TokenTypeMap {
+    attrBox: 'attrBox';
+    attrKey: 'attrKey';
+    attrVal: 'attrVal';
+    camlAttr: 'camlAttr';
+    camlKeyPrfxMarker: 'camlKeyPrfxMarker';
+    camlKeyTxt: 'camlKeyTxt';
+    camlKeyMarker: 'camlKeyMarker';
+    listLineEnding: 'listLineEnding';
+    camlValTxt: 'camlValTxt';
+    camlListBullet: 'camlListBullet';
+    camlListComma: 'camlListComma';
+    camlValLineEnding: 'camlValLineEnding';
+  }
 }

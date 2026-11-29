@@ -1,8 +1,9 @@
-// mdast-util-caml's OWN vocab consts (mdast node types; a co-registered remark-wikirefs
-// selects attr-wiki spans by `node.type` in the enrich hand-off). Kept local so this
-// package needs no runtime dep on kernel-contract — test/kernel-conform (kernel-contract
-// = devDep only) asserts these align with the kernel spec.
-
-export const WIKI = {
+/**
+ * mdast-util-caml's own vocab consts: the mdast node type a co-registered remark-wikirefs
+ * selects attr-wiki spans by (`node.type`) in the enrich hand-off. Kept local so the
+ * package needs no runtime dep on kernel-contract; test/kernel-conform asserts they align
+ * with it.
+ */
+export const WIKI: { readonly ATTR: 'wikiattr' } = {
   ATTR : 'wikiattr',
-} as const;
+};

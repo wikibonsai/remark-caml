@@ -1,3 +1,4 @@
+/** mdast node types for caml attrs: the raw `attrbox-data` node and the rendered attrbox tree. */
 import * as Uni from 'unist';
 
 import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
@@ -7,7 +8,6 @@ import { WIKI } from './const';
 
 // Add custom data tracked to turn markdown into a tree.
 declare module 'mdast-util-from-markdown' {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface CompileData {
     /**
      * track the current attribute key

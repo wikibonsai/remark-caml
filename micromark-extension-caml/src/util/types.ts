@@ -1,3 +1,5 @@
+/** Option and attr data types for the micromark-extension-caml syntax and html extensions. */
+
 // option types
 
 export interface OptCssNames {

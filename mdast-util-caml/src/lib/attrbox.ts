@@ -1,3 +1,7 @@
+/**
+ * attrbox node builders: collect every `attrbox-data` node in a tree into one `attrbox`
+ * node (aside > dl > dt/dd) carrying the hast properties the html renderer needs.
+ */
 import { defu } from 'defu';
 import * as Uni from 'unist';
 import { selectAll } from 'unist-util-select';
@@ -22,7 +26,11 @@ interface ReqOpts {
   cssNames: camlExtension.OptCssNames;
 }
 
-export function initAttrBox(tree: Uni.Node, opts?: Partial<camlExtension.CamlOptions>): AttrBoxNode | undefined {
+/** Merge a tree's `attrbox-data` nodes into one `attrbox` node; undefined when there are none. */
+export function initAttrBox(
+  tree: Uni.Node,
+  opts?: Partial<camlExtension.CamlOptions>,
+): AttrBoxNode | undefined {
   // opts
   const defaults: ReqOpts = {
     attrs: {
@@ -61,8 +69,8 @@ export function initAttrBox(tree: Uni.Node, opts?: Partial<camlExtension.CamlOpt
   }, {});
   // build attrbox and return
   return (Object.keys(attrData).length > 0)
-    ? buildAttrBox(attrData, fullOpts)
-    : undefined;
+       ? buildAttrBox(attrData, fullOpts)
+       : undefined;
 }
 
 // html properties are meant to build an element like this:
@@ -151,7 +159,9 @@ export function addAttrKey(
     }],
     data: {
       hName: 'dt',
-      hProperties: keyTxt ? { className: [fullOpts.cssNames.key + twine.slugify(keyTxt)] } : undefined,
+      hProperties: keyTxt
+                 ? { className: [fullOpts.cssNames.key + twine.slugify(keyTxt)] }
+                 : undefined,
     },
   };
   // add to parent (attr-group div or attrbox-list)
@@ -167,21 +177,21 @@ export function addAttrVal(
   // For multi-line strings, display the resolved value (folded/literal processed)
   // For all other types, display the raw string
   const displayText: string = (val.string && val.string.includes('\n'))
-    ? String(val.value)
-    : val.string;
+                            ? String(val.value)
+                            : val.string;
   // Build hast children for multi-line values: use <br> elements for newlines
   // and preserve leading whitespace with &nbsp; so rehype doesn't collapse it
   let hChildren: any[] | undefined;
   if (displayText.includes('\n')) {
     hChildren = [];
-    const lines = displayText.split('\n');
-    for (let i = 0; i < lines.length; i++) {
+    const lines: string[] = displayText.split('\n');
+    for (let i: number = 0; i < lines.length; i++) {
       if (i > 0) {
         hChildren.push({ type: 'element', tagName: 'br', properties: {}, children: [] });
       }
       if (lines[i].length > 0) {
         // replace leading spaces with &nbsp; to prevent HTML whitespace collapse
-        const preserved = lines[i].replace(/^ +/, (spaces: string) =>
+        const preserved: string = lines[i].replace(/^ +/, (spaces: string) =>
           Array(spaces.length).fill('\u00a0').join(''),
         );
         hChildren.push({ type: 'text', value: preserved });

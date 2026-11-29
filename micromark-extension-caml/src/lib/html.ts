@@ -1,5 +1,9 @@
+/**
+ * micromark html extension for caml attrs: collects each attr's key and values off the
+ * token stream and renders the attrbox html in place.
+ */
 import { ok as assert } from 'uvu/assert';
-import { CompileContext } from 'micromark-util-types';
+import type { CompileContext, HtmlExtension } from 'micromark-util-types';
 import { Token } from 'micromark/lib/create-tokenizer';
 
 import * as caml from '@wikibonsai/caml';
@@ -9,6 +13,7 @@ import type {
   AttrData,
   AttrDataPrimitive,
   CamlOptions,
+  OptAttr,
   OptCssNames,
 } from '../util/types';
 
@@ -25,7 +30,7 @@ const defaultCssNames: OptCssNames = {
   doctype: 'doctype__',
 };
 
-const defaultAttrs = {
+const defaultAttrs: OptAttr = {
   render: true,
 };
 
@@ -41,16 +46,19 @@ function defaultResolveHtmlText(fname: string): string {
   return fname.replace(/-/g, ' ');
 }
 
-export function htmlCaml(opts: Partial<CamlOptions> = {}) {
-  const cssNames = { ...defaultCssNames, ...opts?.cssNames };
-  const attrsOpts = { ...defaultAttrs, ...opts?.attrs };
-  const resolveHtmlHref = opts?.resolveHtmlHref ?? defaultResolveHtmlHref;
-  const resolveHtmlText = opts?.resolveHtmlText ?? defaultResolveHtmlText;
+/** micromark html extension: renders each caml attr as an attrbox in place. */
+export function htmlCaml(opts: Partial<CamlOptions> = {}): HtmlExtension {
+  const cssNames: OptCssNames = { ...defaultCssNames, ...opts?.cssNames };
+  const attrsOpts: OptAttr = { ...defaultAttrs, ...opts?.attrs };
+  const resolveHtmlHref: (fname: string) => string | undefined =
+    opts?.resolveHtmlHref ?? defaultResolveHtmlHref;
+  const resolveHtmlText: (fname: string) => string | undefined =
+    opts?.resolveHtmlText ?? defaultResolveHtmlText;
   // NB: no default for resolveDocType (unlike href/text). A filename always has a
   // sensible default href/text, but nothing has an inherent doctype — only the
   // consumer's index knows a file's type — so wikirefs exports no default to import.
-  const resolveDocType = opts?.resolveDocType;
-  const baseUrl = opts?.baseUrl ?? '';
+  const resolveDocType: CamlOptions['resolveDocType'] = opts?.resolveDocType;
+  const baseUrl: string = opts?.baseUrl ?? '';
 
   // note: enter/exit keys should match a token name
   return {
@@ -66,7 +74,7 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
 
   function enterAttrBox (this: CompileContext): void {
     // attrs
-    let stack = this.getData('attrStack' as any) as unknown as AttrData[];
+    let stack: AttrData[] = this.getData('attrStack' as any) as unknown as AttrData[];
     if (!stack) this.setData('attrStack' as any, (stack = []));
     stack.push({} as AttrData);
     // current key
@@ -94,11 +102,12 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
   }
 
   function exitAttrBox (this: CompileContext): void {
-    const attrs: AttrData | undefined = (this.getData('attrStack' as any) as unknown as AttrData[]).pop();
+    const stack: AttrData[] = this.getData('attrStack' as any) as unknown as AttrData[];
+    const attrs: AttrData | undefined = stack.pop();
     assert((attrs !== undefined), 'in exitAttrBox(): problem with \'attrs\'');
     if (!attrs || !attrsOpts.render) return;
     // render attrbox html
-    const keys = Object.keys(attrs);
+    const keys: string[] = Object.keys(attrs);
     if (keys.length === 0) return;
     // empty value: a key with no value tokens resolves '' (null)
     for (const key of keys) {
@@ -110,12 +119,14 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
     this.raw('<dl>\n');
     for (const key of keys) {
       this.raw('<div class="' + cssNames.attrItem + '">\n');
-      // the key's class rides the dt: the cssNames.key prefix + the slug. this
-      // extension owns its class assembly (mirroring micromark-extension-wikirefs'
-      // cssNames.reftype dt); slugify + escapeHTML are the shared primitives from
-      // caml-mkdn (slug()'d class tokens are already safe; the display key is not).
-      this.raw('<dt class="' + cssNames.key + twine.slugify(key) + '">' + twine.escapeHTML(key) + '</dt>\n');
-      const items = attrs[key] as AttrDataPrimitive[];
+      // the key's class rides the dt: the cssNames.key prefix + the slug.
+      // slug()'d class tokens are already safe; the display key is escaped here.
+      const keyCls: string = cssNames.key + twine.slugify(key);
+      this.raw('<dt class="' + keyCls + '">'
+             +   twine.escapeHTML(key)
+             + '</dt>\n',
+      );
+      const items: AttrDataPrimitive[] = attrs[key] as AttrDataPrimitive[];
       for (const item of items) {
         // wiki value: render as an <a> link, resolved via the wikirefs resolvers
         // (or the DUPLICATED defaults above). this <a> intentionally DUPLICATES the
@@ -138,23 +149,38 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}) {
             // mirrors wikirefs' buildHTML safeHref/text) — resolvers see raw fnames,
             // escaping happens at this render boundary only
             const safeHref: string = twine.escapeHTML(baseUrl + href);
-            this.raw('<dd><a class="' + classes.join(' ') + '" href="' + safeHref + '" data-href="' + safeHref + '">' + twine.escapeHTML(text) + '</a></dd>\n');
+            this.raw('<dd>'
+                   +   '<a class="' + classes.join(' ') + '"'
+                   +     ' href="' + safeHref + '"'
+                   +     ' data-href="' + safeHref + '">'
+                   +       twine.escapeHTML(text)
+                   +   '</a>'
+                   + '</dd>\n',
+            );
           } else {
-            this.raw('<dd><a class="' + cssNames.attr + ' ' + cssNames.wiki + ' ' + cssNames.invalid + '">[[' + twine.escapeHTML(fname) + ']]</a></dd>\n');
+            const invalidCls: string = [cssNames.attr, cssNames.wiki, cssNames.invalid].join(' ');
+            this.raw('<dd>'
+                   +   '<a class="' + invalidCls + '">'
+                   +     '[[' + twine.escapeHTML(fname) + ']]'
+                   +   '</a>'
+                   + '</dd>\n',
+            );
           }
           continue;
         }
         // for multi-line strings, display the resolved value
-        const displayText = (item.string && item.string.includes('\n'))
-          ? String(item.value)
-          : item.string;
+        const displayText: string = (item.string && item.string.includes('\n'))
+                                  ? String(item.value)
+                                  : item.string;
         // escape first (canonical 5-char escape from caml-mkdn), THEN convert
         // newlines to <br> so the <br> tags survive as intentional markup
         const htmlText: string = twine.escapeHTML(displayText).replace(/\n/g, '<br>');
-        this.raw('<dd><span class="'
-          + cssNames.attr + ' '
-          + item.type
-          + '">' + htmlText + '</span></dd>\n');
+        this.raw('<dd>'
+               +   '<span class="' + cssNames.attr + ' ' + item.type + '">'
+               +     htmlText
+               +   '</span>'
+               + '</dd>\n',
+        );
       }
       this.raw('</div>\n');
     }
