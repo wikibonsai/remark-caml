@@ -1,10 +1,10 @@
 # `mdast-util-caml`
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/mdast-util-caml)](https://npmjs.org/package/mdast-util-caml)
 
-Extension for [`mdast-util-from-markdown`](https://github.com/syntax-tree/mdast-util-from-markdown) and
-[`mdast-util-to-markdown`](https://github.com/syntax-tree/mdast-util-to-markdown) to support [CAML](https://github.com/wikibonsai/caml) attributes.  Converts the token stream produced by [`micromark-extension-caml`](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) into an abstract syntax tree.  
+Extension for [`mdast-util-from-markdown`](https://github.com/syntax-tree/mdast-util-from-markdown) and [`mdast-util-to-markdown`](https://github.com/syntax-tree/mdast-util-to-markdown) to support [CAML](https://github.com/wikibonsai/caml) attributes.  Converts the token stream produced by [`micromark-extension-caml`](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) into an abstract syntax tree.  
 
 Note that this extension only parses the input -- it is up to you to track and store attribute metadata.
 
@@ -15,7 +15,7 @@ Using [`remark`](https://github.com/remarkjs/remark)?  You probably shouldn’t 
 
 ## Install
 
-This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`mdast-util-caml`]() on `npm`.
+This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`mdast-util-caml`](https://www.npmjs.com/package/@wikibonsai/mdast-util-caml) on `npm`.
 
 ```
 $ npm install @wikibonsai/mdast-util-caml
@@ -25,15 +25,19 @@ $ npm install @wikibonsai/mdast-util-caml
 
 ### Markdown to AST
 
-```javascript
-import fromMarkdown from 'mdast-util-from-markdown';
-import { camlSyntax } from '@wikibonsai/micromark-extension-caml';
-import { fromMarkdownCaml } from '@wikibonsai/mdast-util-caml';
+```js
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { syntaxCaml } from '@wikibonsai/micromark-extension-caml';
+import { fromMarkdownCaml, initAttrBox } from '@wikibonsai/mdast-util-caml';
 
 let ast = fromMarkdown(':attrtype::value\n', {
-  extensions: [camlSyntax()],
-  mdastExtensions: [fromMarkdownCaml]
-})
+  extensions: [syntaxCaml()],
+  mdastExtensions: [fromMarkdownCaml()],
+});
+
+// merge every 'attrbox-data' node in the tree into one renderable 'attrbox' node
+// (undefined when the tree has no caml attrs)
+let attrbox = initAttrBox(ast);
 ```
 
 ...is first converted to a data node which takes the form below:
@@ -109,9 +113,28 @@ Data nodes like this are then extracted after render, are merged, and a single a
 }
 ```
 
+### AST to Markdown
+
+Taking the `ast` from the previous example,
+
+```js
+import { toMarkdown } from 'mdast-util-to-markdown';
+import { toMarkdownCaml } from '@wikibonsai/mdast-util-caml';
+
+let markdownString = toMarkdown(ast, {
+  extensions: [toMarkdownCaml()],
+}).trim();
+```
+
+The result will be:
+
+```markdown
+:attrtype::value
+```
+
 ## Syntax
 
-For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
+For syntax specifications, see the [caml spec](https://github.com/wikibonsai/caml/tree/main/spec).
 
 ## System
 
@@ -165,48 +188,25 @@ flowchart BT
 let opts = {
   attrs: {
     render: boolean;
-    cssNames: {
-      attr: string;
-      attrbox: string;
-      // [[wikiattrs]]-related
-      invalid: string;
-      wiki: string;
-    }
-  }
-};
-
-### AST to Markdown
-
-Taking the `ast` from the previous example,
-
-```js
-import fromMarkdown from 'mdast-util-from-markdown'
-import { camlToMarkdown } from '@wikibonsai/mdast-util-caml'
-
-let markdownString = toMarkdown(ast, {
-  extensions: [camlToMarkdown(defaultOptions)]
-}).trim();
-```
-
-The result will be:
-
-```markdown
-:attrtype::value
-```
-
-### Options
-
-```js
-let opts = {
-  attrs: {
-    enable: true,
     toMarkdown: {
-      format: 'none',
-      listKind: 'mkdn',
-      prefixed: true,
-    }
-  }
+      format: 'none' | 'pad';
+      listKind: 'comma' | 'mkdn';
+      prefixed: boolean;
+    },
+  },
+  cssNames: {
+    attr: string;
+    attrbox: string;
+    attrItem: string;
+    key: string;
+    // [[wikiattr]]-related
+    invalid: string;
+    wiki: string;
+    reftype: string;
+    doctype: string;
+  },
 };
+```
 
 ### Options Descriptions
 

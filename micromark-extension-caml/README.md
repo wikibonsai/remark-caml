@@ -1,6 +1,7 @@
 # `micromark-extension-caml`
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/micromark-extension-caml)](https://npmjs.org/package/micromark-extension-caml)
 
 A **[`micromark`](https://github.com/micromark/micromark)** syntax extension for [CAML](https://github.com/wikibonsai/caml) attributes, providing the low-level modules for integrating with the micromark tokenizer and the micromark HTML compiler.
@@ -13,27 +14,25 @@ Note that this extension only parses the input -- it is up to you to track and s
 
 ## Install
 
-This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`micromark-extension-caml`]() on `npm`.
+This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`micromark-extension-caml`](https://www.npmjs.com/package/@wikibonsai/micromark-extension-caml) on `npm`.
 
 ```
-$ npm install @wikibonsai/micromark-extension-caml 
+$ npm install @wikibonsai/micromark-extension-caml
 ```
 
 ## Usage
 
 ```js
-import micromark from 'micromark';
-import { syntaxCaml, htmlCaml } from '@wikibonsai/micromark-extension-caml';
+import { micromark } from 'micromark';
+import { htmlCaml, syntaxCaml } from '@wikibonsai/micromark-extension-caml';
 
 let serialized = micromark(':attrtype::value\n', {
-    extensions: [syntaxCaml()],
-    htmlExtensions: [htmlCaml()]
+  extensions: [syntaxCaml()],
+  htmlExtensions: [htmlCaml()],
 });
 ```
 
-The serialized result will be the following.  To get an abstract syntax tree, use `mdast-util-caml` instead.
-
-While data is extracted and stored in data tokens, no HTML is generated at the `micromark` level. To render directly to html, use [`mdast-util-caml`](https://github.com/wikibonsai/remark/caml/tree/main/mdast-util-caml).
+`syntaxCaml` tokenizes each attr; `htmlCaml` renders each attr in place as its own attrbox (an `<aside class="attrbox">` holding a `<dl>` of keys and values). Collecting every attr of a document into one attrbox at the top is a tree-level step: use [`mdast-util-caml`](https://github.com/wikibonsai/remark-caml/tree/master/mdast-util-caml)'s `initAttrBox` or the [`remark-caml`](https://github.com/wikibonsai/remark-caml/tree/master/remark-caml) plugin for that. To get an abstract syntax tree instead of html, use `mdast-util-caml`.
 
 ## Options
 
@@ -45,16 +44,25 @@ let opts = {
   cssNames: {
     attr: string;
     attrbox: string;
-    // [[wikilinks]]-related
+    attrItem: string;
+    key: string;
+    // [[wikiattr]]-related
     invalid: string;
-    valid: string;
+    wiki: string;
+    reftype: string;
+    doctype: string;
   },
+  // wiki value resolvers; a co-installed wikirefs plugin's resolvers may be passed here
+  resolveHtmlHref: (fname: string) => string | undefined;
+  resolveHtmlText: (fname: string) => string | undefined;
+  resolveDocType: (fname: string) => string | undefined;
+  baseUrl: string;
 };
 ```
 
 ## Syntax
 
-For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
+For syntax specifications, see the [caml spec](https://github.com/wikibonsai/caml/tree/main/spec).
 
 ### Options Descriptions
 

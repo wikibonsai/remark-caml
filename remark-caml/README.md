@@ -1,6 +1,7 @@
 # `remark-caml`
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/remark-caml)](https://npmjs.org/package/remark-caml)
 
 Plugin for [`remark`](https://github.com/remarkjs/remark) to support [CAML](https://github.com/wikibonsai/caml) attributes.  Relies on [`micromark-extension-caml`](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) for tokenization and [`mdast-util-caml`](https://github.com/wikibonsai/remark-caml/tree/master/mdast-util-caml) for converting markdown to/from abstract syntax trees.
@@ -19,14 +20,14 @@ $ npm install @wikibonsai/remark-caml
 
 ## Usage
 
-```javascript
-const unified = require('unified')
-const markdown = require('remark-parse')
-const { remarkCaml } = require('@wikibonsai/remark-caml');
+```js
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import { remarkCaml } from '@wikibonsai/remark-caml';
 
 let processor = unified()
-    .use(markdown)
-    .use(remarkCaml, {})
+  .use(remarkParse)
+  .use(remarkCaml, {});
 ```
 
 Running the processor on the following markdown:
@@ -108,7 +109,7 @@ Which in turn will generate the following `attrbox` node:
 
 ## Syntax
 
-For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
+For syntax specifications, see the [caml spec](https://github.com/wikibonsai/caml/tree/main/spec).
 
 ## System
 
@@ -151,11 +152,22 @@ flowchart BT
 let opts = {
   attrs: {
     render: boolean;
+    toMarkdown: {
+      format: 'none' | 'pad';
+      listKind: 'comma' | 'mkdn';
+      prefixed: boolean;
+    },
   },
   cssNames: {
     attr: string;
     attrbox: string;
+    attrItem: string;
     key: string;
+    // [[wikiattr]]-related
+    invalid: string;
+    wiki: string;
+    reftype: string;
+    doctype: string;
   },
 };
 ```
@@ -164,17 +176,29 @@ let opts = {
 
 #### `attrs`
 
-These are options attrs-specific options.
-
-#### `attrs.enable`
-
-A boolean property that toggles parsing and rendering attrs on/off.
+These are attr-specific options.
 
 #### `attrs.render`
 
 A boolean property that toggles rendering attrs on/off. This is useful in the scenario where attrs are used for metadata and not for display purposes; like a yaml-stand-in.
 
 Rendering is for html output. With `render: true`, the attrs are collected into one `attrbox` node at the top of the tree, which `remark-stringify` cannot serialize. For markdown output (mkdn -> mkdn), set `render: false`: each attr stays in place and serializes back to caml.
+
+#### `attrs.toMarkdown`
+
+Options for serializing attrs back to markdown (mkdn -> mkdn).
+
+#### `attrs.toMarkdown.format`
+
+`'none'` writes `:key::value`; `'pad'` writes `: key :: value`. Default is `'none'`.
+
+#### `attrs.toMarkdown.listKind`
+
+How an attr with several values is written: `'comma'` keeps them on the key's line separated by commas; `'mkdn'` writes one `- value` line per value under the key. Default is `'mkdn'`.
+
+#### `attrs.toMarkdown.prefixed`
+
+A boolean property that toggles the leading colon before the key (`:key::value` vs `key::value`). Default is `true`.
 
 #### `cssNames`
 
@@ -188,6 +212,26 @@ Classname for attrs. Default is `attr`.
 
 Classname for the attrbox. Default is `attrbox`.
 
+#### `cssNames.attrItem`
+
+Classname for the `<div>` wrapping one attr's key and values. Default is `attr-item`.
+
 #### `cssNames.key`
 
-Classname prefix for attr keys. Default is `key__`.
+Classname prefix for attr keys; the key's slug is appended. Default is `key__`.
+
+#### `cssNames.wiki`
+
+Classname for a `[[wikiattr]]` value. Default is `wiki`.
+
+#### `cssNames.invalid`
+
+Classname for a `[[wikiattr]]` value that does not resolve to a file. Default is `invalid`.
+
+#### `cssNames.reftype`
+
+Classname prefix for a wikiattr value's reference type, kept for parity with the wikirefs plugins' `cssNames`. This plugin's own renderer puts the key's class on the `<dt>` (see `cssNames.key`) and adds no reftype class to the value's anchor. Default is `reftype__`.
+
+#### `cssNames.doctype`
+
+Classname prefix for a wikiattr value's document type, when a `resolveDocType` resolver is supplied. Default is `doctype__`.
