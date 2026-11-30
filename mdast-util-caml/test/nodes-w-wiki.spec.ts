@@ -9,19 +9,15 @@ import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 import { fromMarkdownCaml } from '../src';
 
 
-// caml + wikirefs mdast extensions co-registered — the mirror of mdast-util-wikirefs's
-// nodes-w-caml, from the caml side. Tests that the two extensions produce their nodes
-// side-by-side WITHOUT conflict: caml owns the `attrbox-data` node (its attr values carry
-// resolved data via the shared resolver), wikirefs owns inline `wikilink` / `wikiembed`
-// nodes.
+// caml + wikirefs mdast extensions co-registered (the caml side of mdast-util-wikirefs's
+// nodes-w-caml). the two extensions produce their nodes side by side without conflict:
+// caml owns the `attrbox-data` node, wikirefs owns inline `wikilink` / `wikiembed` nodes.
 //
-// NOTE: for a caml wiki ATTR value, wikirefs' co-registered mdast extension resolves the
-// value into the full wiki shape (type 'wiki' + filename/htmlHref/htmlText) — since the
-// wikirefs container port, this resolution lives on the `filename` field (previously the
-// flow construct surfaced it as `value`). The remaining string-span -> resolved-anchor
-// FLIP in the RENDERED attrbox is a remark-LAYER concern (remark-wikirefs's tree
-// transformer), authoritatively covered in remark-wikirefs's render-w-caml. So these
-// tests assert coexistence + resolved data, not the flip.
+// for a caml wiki ATTR value, wikirefs' co-registered mdast extension resolves the value
+// into the full wiki shape (type 'wiki' + filename/htmlHref/htmlText). the string-span ->
+// resolved-anchor FLIP in the RENDERED attrbox is remark-wikirefs's tree transformer's
+// job, covered in remark-wikirefs's render-w-caml. these tests assert coexistence +
+// resolved data, not the flip.
 
 describe('caml + wikirefs (co-registered)', () => {
 
@@ -36,7 +32,10 @@ describe('caml + wikirefs (co-registered)', () => {
 
   function find(tree: any, type: string): any {
     let found: any;
-    (function walk(n: any): void { if (n.type === type) { found = n; } (n.children || []).forEach(walk); })(tree);
+    (function walk(n: any): void {
+      if (n.type === type) { found = n; }
+      (n.children || []).forEach(walk);
+    })(tree);
     return found;
   }
 

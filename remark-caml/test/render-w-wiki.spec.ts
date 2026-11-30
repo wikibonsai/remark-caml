@@ -31,7 +31,8 @@ describe('remark-caml: caml + wikirefs', () => {
     const processor: Processor = buildProcessor({}, wikirefsPlugin.remarkWikiRefs);
     const html: string = String(processor.processSync(':attrtype::[[fname-a]]\n'));
     assert.strictEqual((html.match(/<aside class="attrbox">/g) || []).length, 1, 'exactly one attrbox (no double)');
-    assert.ok(html.includes('<a class="attr wiki"'), 'wiki value resolved by wikirefs (clean anchor -- the key rides the dt)');
+    assert.ok(html.includes('<a class="attr wiki"'),
+      'wiki value resolved by wikirefs (clean anchor; the key rides the dt)');
     assert.ok(html.includes('<dt class="key__attrtype">'), 'caml key__ dt (the joint-case rule)');
     assert.ok(html.includes('title a'), 'resolved link text');
   });
@@ -69,9 +70,9 @@ describe('remark-caml: caml + wikirefs', () => {
       return pairs;
     }
 
-    const handoffCases: WikiRefTestCase[] = wikiMixedCases
-      .filter((tc: WikiRefTestCase) => tc.descr.includes('fall-through; wikiattr -> wikilink') && !tc.descr.includes('footnote'))
-      .filter((tc: WikiRefTestCase) => tc.caml !== false);
+    const handoffCases: WikiRefTestCase[] = wikiMixedCases.filter((tc: WikiRefTestCase) => tc.descr.includes('fall-through; wikiattr -> wikilink'))
+                                                          .filter((tc: WikiRefTestCase) => !tc.descr.includes('footnote'))
+                                                          .filter((tc: WikiRefTestCase) => tc.caml !== false);
 
     for (const testcase of handoffCases) {
       it(testcase.descr, () => {

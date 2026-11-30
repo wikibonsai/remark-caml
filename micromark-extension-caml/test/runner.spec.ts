@@ -12,7 +12,7 @@ import type { CamlOptions } from '../src/util/types';
 import { htmlCaml, syntaxCaml } from '../src';
 
 
-let mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
+const mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
 
 // htmlCaml is the STANDALONE, streaming mkdn -> html compiler: it renders each caml attr
 // as its own attrbox, in place. attrbox COLLECTION -- merging adjacent attrs into one
@@ -28,19 +28,19 @@ let mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
 function shouldSkip(descr: string): string | null {
   if (/; (immediate )?after$/.test(descr)) {
     return 'OUT OF SCOPE: attrs hoist to the document top at the tree level; '
-      + 'the standalone compiler renders each attr in place (remark-caml covers this row)';
+         + 'the standalone compiler renders each attr in place (remark-caml covers this row)';
   }
   if (descr.includes('key merge')) {
     return 'OUT OF SCOPE: a repeated key merges into one list across the document; '
-      + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
+         + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
   }
   const isMerge: boolean = descr.includes('adjacent')
-    || descr.includes('next attr separate')
-    || descr.includes('pretty; multi')
-    || descr.includes('before another attr');
+                        || descr.includes('next attr separate')
+                        || descr.includes('pretty; multi')
+                        || descr.includes('before another attr');
   if (isMerge) {
     return 'OUT OF SCOPE: adjacent attrs merge into one attrbox at the tree level; '
-      + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
+         + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
   }
   return null;
 }
@@ -94,20 +94,36 @@ describe('micromark-extension-caml', () => {
 // stays-attr) is pinned by camlWikiParseCases in remark-caml's spec conformance
 // (remark-caml/test/render-w-wiki.spec.ts), which runs this tokenizer.
 describe('micromark-extension-caml: header/label demotes to a typed wikilink (no attrbox)', () => {
-  const render = (mkdn: string): string =>
-    micromark(mkdn, { extensions: [syntaxCaml()], htmlExtensions: [htmlCaml(mockOpts)] } as any);
 
-  it('a |label ref value renders no attrbox', () => {
-    assert.ok(!render(':test::[[a|b]]\n').includes('attrbox'));
-  });
+  const render = (mkdn: string): string => micromark(mkdn, {
+    extensions: [syntaxCaml()],
+    htmlExtensions: [htmlCaml(mockOpts)],
+  } as any);
 
-  it('a #header ref value renders no attrbox', () => {
-    assert.ok(!render(':test::[[a#h]]\n').includes('attrbox'));
-  });
+  interface AttrboxParams {
+    mkdn: string;
+    attrbox: boolean; // whether the rendered html carries an attrbox
+  }
 
-  it('a pure-ref value STILL renders an attrbox (control)', () => {
-    assert.ok(render(':test::[[a]]\n').includes('attrbox'));
-  });
+  const testAttrbox = (params: AttrboxParams): (() => void) => (): void => {
+    assert.strictEqual(render(params.mkdn).includes('attrbox'), params.attrbox);
+  };
+
+  it('a |label ref value renders no attrbox', testAttrbox({
+    mkdn: ':test::[[a|b]]\n',
+    attrbox: false,
+  }));
+
+  it('a #header ref value renders no attrbox', testAttrbox({
+    mkdn: ':test::[[a#h]]\n',
+    attrbox: false,
+  }));
+
+  it('a pure-ref value STILL renders an attrbox (control)', testAttrbox({
+    mkdn: ':test::[[a]]\n',
+    attrbox: true,
+  }));
+
 });
 
 // the shared SAME-LINE fall-through cases from wikirefs-spec (mixed.ts): an attr-shaped
@@ -118,8 +134,11 @@ describe('micromark-extension-caml: header/label demotes to a typed wikilink (no
 // (caml legitimately eats them), and multi-line "link on a later line" rows (the empty
 // `: key ::` is a separate key-only line, legitimately an in-progress attr).
 describe('micromark-extension-caml: same-line wikiattr -> wikilink fall-throughs (no attrbox)', () => {
-  const render = (mkdn: string): string =>
-    micromark(mkdn, { extensions: [syntaxCaml()], htmlExtensions: [htmlCaml(mockOpts)] } as any);
+
+  const render = (mkdn: string): string => micromark(mkdn, {
+    extensions: [syntaxCaml()],
+    htmlExtensions: [htmlCaml(mockOpts)],
+  } as any);
 
   const declineCases: WikiRefTestCase[] = wikiMixedCases.filter((tc) =>
     tc.descr.includes('fall-through; wikiattr -> wikilink')
@@ -132,4 +151,5 @@ describe('micromark-extension-caml: same-line wikiattr -> wikilink fall-throughs
       assert.ok(!render(tc.mkdn).includes('attrbox'));
     });
   }
+
 });

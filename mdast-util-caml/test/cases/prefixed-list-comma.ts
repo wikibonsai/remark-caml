@@ -5,7 +5,10 @@ import { attrboxDataNode } from './astNode-data';
 export const prefixedListCommaCases: TestCaseMdast[] = [
   {
     descr: 'prefixed; list; mkdn-separated',
-    mkdn: ':attrtype::\n- string-a\n- string-b\n- string-c\n',
+    mkdn: ':attrtype::\n'
+        + '- string-a\n'
+        + '- string-b\n'
+        + '- string-c\n',
     node: attrboxDataNode['list'],
     opts: {},
   },

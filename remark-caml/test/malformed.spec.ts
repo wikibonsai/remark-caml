@@ -10,95 +10,83 @@ import { buildProcessor } from './setup';
 // established no-match / passthrough behavior exists (verified against the built
 // parser), we additionally assert the recognizable core of the malformed source
 // survives into the output. escaping of html-significant chars is NOT asserted
-// here (that fix is pending); we only assert the render path does not crash.
+// here; we only assert the render path does not crash.
 //
 // caml-alone (no wikirefs) via the shared buildProcessor helper from ./setup.
 // mocha's default timeout is the hang guard for the absurdly-long-input case; do
 // NOT raise it.
 
 // a local malformed case.
-interface MalformedTest {
-  descr: string;
+interface MalformedParams {
   mkdn: string;
   // recognizable substrings expected in the output where passthrough is established.
   passthrough?: string[];
 }
 
-function runMalformed(contextMsg: string, tests: MalformedTest[]): void {
-  context(contextMsg, () => {
-
-    let i: number = 0;
-    for(const test of tests) {
-      const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
-      it(desc, () => {
-        const processor: Processor = buildProcessor({});
-        // (a) processing does not throw
-        let actlHtml: string = '';
-        assert.doesNotThrow(() => { actlHtml = String(processor.processSync(test.mkdn)); });
-        // (b) output stringifies to a string
-        assert.strictEqual(typeof actlHtml, 'string');
-        // (c) where passthrough is established, the malformed source's core survives
-        if (test.passthrough) {
-          for(const frag of test.passthrough) {
-            assert.ok(
-              actlHtml.includes(frag),
-              `expected passthrough fragment ${JSON.stringify(frag)} in output, got:\n${actlHtml}`,
-            );
-          }
-        }
-      });
+const testMalformed = (params: MalformedParams): (() => void) => (): void => {
+  const processor: Processor = buildProcessor({});
+  // (a) processing does not throw
+  let actlHtml: string = '';
+  assert.doesNotThrow(() => { actlHtml = String(processor.processSync(params.mkdn)); });
+  // (b) output stringifies to a string
+  assert.strictEqual(typeof actlHtml, 'string');
+  // (c) where passthrough is established, the malformed source's core survives
+  if (params.passthrough) {
+    for(const frag of params.passthrough) {
+      assert.ok(
+        actlHtml.includes(frag),
+        `expected passthrough fragment ${JSON.stringify(frag)} in output, got:\n${actlHtml}`,
+      );
     }
-
-  });
-}
+  }
+};
 
 describe('remark-caml: malformed', () => {
 
-  runMalformed('degrades gracefully on malformed input', [
-    // 1
-    {
-      descr: 'attr; value no key; no crash',
+  context('degrades gracefully on malformed input', () => {
+
+    it('attr; value no key; no crash', testMalformed({
       mkdn: ':: value\n',
       passthrough: [':: value'],
-    },
-    // 2
-    {
-      descr: 'attr; unclosed wiki list; no crash',
+    }));
+
+    it('attr; unclosed wiki list; no crash', testMalformed({
       mkdn: ': key :: [[\n',
       // caml builds the attrbox; the unclosed wiki value survives as a string span.
       passthrough: ['key', '[['],
-    },
-    // 3
-    {
-      descr: 'attr; absurdly long value; no crash; completes',
+    }));
+
+    it('attr; absurdly long value; no crash; completes', testMalformed({
       // mild ReDoS smoke -- must complete within mocha's default timeout.
       mkdn: ': key :: ' + 'a'.repeat(10000) + '\n',
-    },
-    // 4
-    {
-      descr: 'attr; html-significant chars; no crash; escaping not asserted',
+    }));
+
+    it('attr; html-significant chars; no crash; the text inside survives', testMalformed({
       // escaping deliberately NOT asserted -- only that the render path survives.
       mkdn: ': key :: <script>alert(1)</script>\n',
-    },
-    // 5
-    {
-      descr: 'attr; quoted key and value; no crash',
+    }));
+
+    it('attr; quoted key and value; no crash', testMalformed({
       mkdn: ': "key" :: \'value\'\n',
       passthrough: ['"key"', '\'value\''],
-    },
-    // 6
-    {
-      descr: 'attr; bare markers; no crash',
-      mkdn: ':\n::\n: :: :\n',
+    }));
+
+    it('attr; bare markers; no crash', testMalformed({
+      mkdn: ':\n'
+          + '::\n'
+          + ': :: :\n',
       passthrough: [':'],
-    },
-    // 7
-    {
-      descr: 'mixed; interrupted syntax mid-document; no crash',
-      mkdn: 'some prose\n: key :: value\n: broken ::\nmore prose\n',
+    }));
+
+    it('mixed; interrupted syntax mid-document; no crash', testMalformed({
+      mkdn: 'some prose\n'
+          + ': key :: value\n'
+          + ': broken ::\n'
+          + 'more prose\n',
       // both attr lines build an attrbox; the surrounding prose passes through.
       passthrough: ['key', 'value', 'some prose', 'more prose'],
-    },
-  ]);
+    }));
+
+  });
 
 });

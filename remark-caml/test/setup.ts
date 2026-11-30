@@ -32,7 +32,6 @@ export interface RenderCase {
 // upgrades caml's wiki-valued string spans into resolved links (the hand-off).
 export function buildProcessor(testOpts: any, wikiExt?: any): Processor {
   const opts: any = defu(testOpts || {}, makeMockOptsForRenderOnly());
-  /* eslint-disable indent */
   let p: Processor = unified().use(remarkParse)
     .use(remarkCaml, opts);
   if (wikiExt) {
@@ -40,7 +39,6 @@ export function buildProcessor(testOpts: any, wikiExt?: any): Processor {
   }
   p = p.use(remarkRehype)
     .use(rehypeStringify);
-  /* eslint-enable indent */
   return p;
 }
 
@@ -64,16 +62,20 @@ export function remarkifyHtml(html: string): string {
 // named forms. Same decoded text either way. Scoped to quote + gt entities ONLY, so
 // real escaping regressions (`&lt;` / `&amp;`) still fail the comparison.
 function normalizeQuoteEntities(html: string): string {
-  return html
-    .replace(/&#39;|&#x27;/g, '\'')
-    .replace(/&quot;|&#x22;/g, '"')
-    .replace(/&gt;|&#x3E;/gi, '>');
+  return html.replace(/&#39;|&#x27;/g, '\'')
+             .replace(/&quot;|&#x22;/g, '"')
+             .replace(/&gt;|&#x3E;/gi, '>');
 }
 
 // iterate cases, render, assert. `overrides` (descr -> html) supplies per-suite expected
 // html for cases that diverge between the wo/w-wiki contexts (applied at assert-time so
 // the shared case objects are never mutated).
-export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<string, string>, wikiExt?: any): void {
+export function run(
+  contextMsg: string,
+  tests: RenderCase[],
+  overrides?: Record<string, string>,
+  wikiExt?: any,
+): void {
   context(contextMsg, () => {
 
     let i: number = 0;
@@ -82,7 +84,9 @@ export function run(contextMsg: string, tests: RenderCase[], overrides?: Record<
       it(desc, () => {
         const processor: Processor = buildProcessor(test.opts, wikiExt);
         const actlHtml: string = String(processor.processSync(test.mkdn));
-        const expdHtml: string = (overrides && (test.descr in overrides)) ? overrides[test.descr] : remarkifyHtml(test.html);
+        const expdHtml: string = (overrides && (test.descr in overrides))
+                               ? overrides[test.descr]
+                               : remarkifyHtml(test.html);
         assert.strictEqual(
           normalizeQuoteEntities(actlHtml.replace(/\n/g, '')),
           normalizeQuoteEntities(expdHtml.replace(/\n/g, '')),

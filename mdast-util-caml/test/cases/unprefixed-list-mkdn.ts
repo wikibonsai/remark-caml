@@ -5,7 +5,10 @@ import { attrboxDataNode } from './astNode-data';
 export const unprefixedListMkdnCases: TestCaseMdast[] = [
   {
     descr: 'unprefixed; list; mkdn-separated; w/out pad; w/out whitespace',
-    mkdn: 'attrtype::\n- string-a\n- string-b\n- string-c\n',
+    mkdn: 'attrtype::\n'
+        + '- string-a\n'
+        + '- string-b\n'
+        + '- string-c\n',
     node: attrboxDataNode['list'],
     opts: {
       attrs: {
@@ -18,7 +21,10 @@ export const unprefixedListMkdnCases: TestCaseMdast[] = [
   },
   {
     descr: 'unprefixed; padded; list; mkdn-separated; w/out whitespace',
-    mkdn: 'attrtype :: \n- string-a\n- string-b\n- string-c\n',
+    mkdn: 'attrtype :: \n'
+        + '- string-a\n'
+        + '- string-b\n'
+        + '- string-c\n',
     node: attrboxDataNode['list'],
     opts: {
       attrs: {

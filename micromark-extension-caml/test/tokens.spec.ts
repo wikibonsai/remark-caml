@@ -54,140 +54,162 @@ function tokenText(mkdn: string, event: Event): string {
   return parts.join('\n');
 }
 
+// runners
+
+interface EnterExitParams {
+  mkdn: string;
+  count: number; // attrBox enter count == exit count
+}
+
+const testEnterExit = (params: EnterExitParams): (() => void) => (): void => {
+  const attrBoxEvents: Event[] = filterEvents(getEvents(params.mkdn), 'attrBox');
+  const enters: Event[] = attrBoxEvents.filter((e) => e[0] === 'enter');
+  const exits: Event[] = attrBoxEvents.filter((e) => e[0] === 'exit');
+  assert.strictEqual(enters.length, params.count, `should have ${params.count} attrBox enter(s)`);
+  assert.strictEqual(exits.length, params.count, `should have ${params.count} attrBox exit(s)`);
+};
+
+interface KeyTextParams {
+  mkdn: string;
+  key: string; // text of the attrKey exit token
+}
+
+const testKeyText = (params: KeyTextParams): (() => void) => (): void => {
+  const keyEvents: Event[] = filterEvents(getEvents(params.mkdn), 'attrKey');
+  assert.ok(keyEvents.length > 0, 'should have attrKey events');
+  // find the exit event (has the final boundaries)
+  const keyExit: Event | undefined = keyEvents.find((e) => e[0] === 'exit');
+  assert.ok(keyExit, 'should have an attrKey exit event');
+  assert.strictEqual(tokenText(params.mkdn, keyExit!), params.key);
+};
+
+interface ValTextParams {
+  mkdn: string;
+  vals: string[]; // text of each attrVal exit token, in order
+  trim?: boolean; // comma list items carry their leading space in the token
+}
+
+const testValText = (params: ValTextParams): (() => void) => (): void => {
+  const valEvents: Event[] = filterEvents(getEvents(params.mkdn), 'attrVal');
+  const valExits: Event[] = valEvents.filter((e) => e[0] === 'exit');
+  assert.strictEqual(
+    valExits.length,
+    params.vals.length,
+    `should have ${params.vals.length} attrVal exit(s)`,
+  );
+  const texts: string[] = valExits.map((e) => tokenText(params.mkdn, e));
+  assert.deepStrictEqual(params.trim ? texts.map((t) => t.trim()) : texts, params.vals);
+};
+
+interface BoundaryParams {
+  mkdn: string;
+  tokenType: string; // enter event to inspect
+  column: number;
+  line?: number;
+}
+
+const testBoundary = (params: BoundaryParams): (() => void) => (): void => {
+  const events: Event[] = filterEvents(getEvents(params.mkdn), params.tokenType);
+  const enter: Event | undefined = events.find((e) => e[0] === 'enter');
+  assert.ok(enter, `should have ${params.tokenType} enter`);
+  assert.strictEqual(
+    enter![1].start.column,
+    params.column,
+    `${params.tokenType} should start at column ${params.column}`,
+  );
+  if (params.line !== undefined) {
+    assert.strictEqual(
+      enter![1].start.line,
+      params.line,
+      `${params.tokenType} should start at line ${params.line}`,
+    );
+  }
+};
 
 describe('micromark token assertions', () => {
 
   describe('attrBox enter/exit events', () => {
 
-    it('single prefixed attr should have matching attrBox enter and exit', () => {
-      const mkdn = ':title::Hello World\n';
-      const events = getEvents(mkdn);
-      const attrBoxEvents = filterEvents(events, 'attrBox');
-      const enters = attrBoxEvents.filter((e) => e[0] === 'enter');
-      const exits = attrBoxEvents.filter((e) => e[0] === 'exit');
-      assert.strictEqual(enters.length, 1, 'should have 1 attrBox enter');
-      assert.strictEqual(exits.length, 1, 'should have 1 attrBox exit');
-    });
+    it('single prefixed attr should have matching attrBox enter and exit', testEnterExit({
+      mkdn: ':title::Hello World\n',
+      count: 1,
+    }));
 
-    it('single unprefixed attr should have matching attrBox enter and exit', () => {
-      const mkdn = 'title::Hello World\n';
-      const events = getEvents(mkdn);
-      const attrBoxEvents = filterEvents(events, 'attrBox');
-      const enters = attrBoxEvents.filter((e) => e[0] === 'enter');
-      const exits = attrBoxEvents.filter((e) => e[0] === 'exit');
-      assert.strictEqual(enters.length, 1, 'should have 1 attrBox enter');
-      assert.strictEqual(exits.length, 1, 'should have 1 attrBox exit');
-    });
+    it('single unprefixed attr should have matching attrBox enter and exit', testEnterExit({
+      mkdn: 'title::Hello World\n',
+      count: 1,
+    }));
 
-    it('multiple attrs should each have their own attrBox enter/exit pair', () => {
-      const mkdn = ':title::Hello\n:author::World\n';
-      const events = getEvents(mkdn);
-      const attrBoxEvents = filterEvents(events, 'attrBox');
-      const enters = attrBoxEvents.filter((e) => e[0] === 'enter');
-      const exits = attrBoxEvents.filter((e) => e[0] === 'exit');
-      assert.strictEqual(enters.length, 2, 'should have 2 attrBox enters');
-      assert.strictEqual(exits.length, 2, 'should have 2 attrBox exits');
-    });
+    it('multiple attrs should each have their own attrBox enter/exit pair', testEnterExit({
+      mkdn: ':title::Hello\n'
+          + ':author::World\n',
+      count: 2,
+    }));
 
   });
 
   describe('attrKey token content', () => {
 
-    it('prefixed attr key should contain correct text', () => {
-      const mkdn = ':title::value\n';
-      const events = getEvents(mkdn);
-      const keyEvents = filterEvents(events, 'attrKey');
-      assert.ok(keyEvents.length > 0, 'should have attrKey events');
-      // find the exit event (has the final boundaries)
-      const keyExit = keyEvents.find((e) => e[0] === 'exit');
-      assert.ok(keyExit, 'should have an attrKey exit event');
-      const text = tokenText(mkdn, keyExit!);
-      assert.strictEqual(text, 'title');
-    });
+    it('prefixed attr key should contain correct text', testKeyText({
+      mkdn: ':title::value\n',
+      key: 'title',
+    }));
 
-    it('unprefixed attr key should contain correct text', () => {
-      const mkdn = 'author::value\n';
-      const events = getEvents(mkdn);
-      const keyEvents = filterEvents(events, 'attrKey');
-      const keyExit = keyEvents.find((e) => e[0] === 'exit');
-      assert.ok(keyExit, 'should have an attrKey exit event');
-      const text = tokenText(mkdn, keyExit!);
-      assert.strictEqual(text, 'author');
-    });
+    it('unprefixed attr key should contain correct text', testKeyText({
+      mkdn: 'author::value\n',
+      key: 'author',
+    }));
 
-    it('key with spaces should preserve internal spaces', () => {
-      const mkdn = ':my key::value\n';
-      const events = getEvents(mkdn);
-      const keyEvents = filterEvents(events, 'attrKey');
-      const keyExit = keyEvents.find((e) => e[0] === 'exit');
-      assert.ok(keyExit, 'should have an attrKey exit event');
-      const text = tokenText(mkdn, keyExit!);
-      assert.strictEqual(text, 'my key');
-    });
+    it('key with spaces should preserve internal spaces', testKeyText({
+      mkdn: ':my key::value\n',
+      key: 'my key',
+    }));
 
   });
 
   describe('attrVal token content', () => {
 
-    it('single value should contain correct text', () => {
-      const mkdn = ':title::Hello World\n';
-      const events = getEvents(mkdn);
-      const valEvents = filterEvents(events, 'attrVal');
-      assert.ok(valEvents.length > 0, 'should have attrVal events');
-      const valExit = valEvents.find((e) => e[0] === 'exit');
-      assert.ok(valExit, 'should have an attrVal exit event');
-      const text = tokenText(mkdn, valExit!);
-      assert.strictEqual(text, 'Hello World');
-    });
+    it('single value should contain correct text', testValText({
+      mkdn: ':title::Hello World\n',
+      vals: ['Hello World'],
+    }));
 
-    it('comma-separated values should produce multiple attrVal tokens', () => {
-      const mkdn = ':tags::foo, bar, baz\n';
-      const events = getEvents(mkdn);
-      const valExits = filterEvents(events, 'attrVal').filter((e) => e[0] === 'exit');
-      assert.strictEqual(valExits.length, 3, 'should have 3 attrVal exits for comma list');
-      const texts = valExits.map((e) => tokenText(mkdn, e).trim());
-      assert.deepStrictEqual(texts, ['foo', 'bar', 'baz']);
-    });
+    it('comma-separated values should produce multiple attrVal tokens', testValText({
+      mkdn: ':tags::foo, bar, baz\n',
+      vals: ['foo', 'bar', 'baz'],
+      trim: true,
+    }));
 
-    it('mkdn list values should produce multiple attrVal tokens', () => {
-      const mkdn = ':tags::\n- alpha\n- beta\n';
-      const events = getEvents(mkdn);
-      const valExits = filterEvents(events, 'attrVal').filter((e) => e[0] === 'exit');
-      assert.strictEqual(valExits.length, 2, 'should have 2 attrVal exits for mkdn list');
-      const texts = valExits.map((e) => tokenText(mkdn, e));
-      assert.strictEqual(texts[0], 'alpha');
-      assert.strictEqual(texts[1], 'beta');
-    });
+    it('mkdn list values should produce multiple attrVal tokens', testValText({
+      mkdn: ':tags::\n'
+          + '- alpha\n'
+          + '- beta\n',
+      vals: ['alpha', 'beta'],
+    }));
 
   });
 
   describe('token boundaries', () => {
 
-    it('attrBox should span from start of line to end of attr', () => {
-      const mkdn = ':title::value\n';
-      const events = getEvents(mkdn);
-      const attrBoxEnter = filterEvents(events, 'attrBox').find((e) => e[0] === 'enter');
-      assert.ok(attrBoxEnter, 'should have attrBox enter');
-      assert.strictEqual(attrBoxEnter![1].start.column, 1, 'attrBox should start at column 1');
-      assert.strictEqual(attrBoxEnter![1].start.line, 1, 'attrBox should start at line 1');
-    });
+    it('attrBox should span from start of line to end of attr', testBoundary({
+      mkdn: ':title::value\n',
+      tokenType: 'attrBox',
+      column: 1,
+      line: 1,
+    }));
 
-    it('attrKey start column should account for prefix marker', () => {
-      const mkdn = ':title::value\n';
-      const events = getEvents(mkdn);
-      const keyEnter = filterEvents(events, 'attrKey').find((e) => e[0] === 'enter');
-      assert.ok(keyEnter, 'should have attrKey enter');
-      // prefix ':' is column 1, so key starts at column 2
-      assert.strictEqual(keyEnter![1].start.column, 2, 'attrKey should start after prefix marker');
-    });
+    // prefix ':' is column 1, so key starts at column 2
+    it('attrKey start column should account for prefix marker', testBoundary({
+      mkdn: ':title::value\n',
+      tokenType: 'attrKey',
+      column: 2,
+    }));
 
-    it('unprefixed attrKey should start at column 1', () => {
-      const mkdn = 'title::value\n';
-      const events = getEvents(mkdn);
-      const keyEnter = filterEvents(events, 'attrKey').find((e) => e[0] === 'enter');
-      assert.ok(keyEnter, 'should have attrKey enter');
-      assert.strictEqual(keyEnter![1].start.column, 1, 'unprefixed attrKey should start at column 1');
-    });
+    it('unprefixed attrKey should start at column 1', testBoundary({
+      mkdn: 'title::value\n',
+      tokenType: 'attrKey',
+      column: 1,
+    }));
 
   });
 

@@ -49,7 +49,10 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
     it('ignores any resolvers passed to caml (caml never resolves wikirefs)', () => {
       const processor: Processor = unified()
         .use(remarkParse)
-        .use(remarkCaml, { resolveHtmlHref: (f: string) => '/' + f, resolveHtmlText: (f: string) => f } as any)
+        .use(remarkCaml, {
+          resolveHtmlHref: (f: string) => '/' + f,
+          resolveHtmlText: (f: string) => f,
+        } as any)
         .use(remarkRehype)
         .use(rehypeStringify);
       const html: string = String(processor.processSync(':attrtype::[[fname-a]]\n'));
@@ -85,8 +88,10 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
   describe('state management', () => {
 
     it('consecutive processSync calls should produce independent results', () => {
-      const processor1: Processor = unified().use(remarkParse).use(remarkCaml).use(remarkRehype).use(rehypeStringify);
-      const processor2: Processor = unified().use(remarkParse).use(remarkCaml).use(remarkRehype).use(rehypeStringify);
+      const build = (): Processor =>
+        unified().use(remarkParse).use(remarkCaml).use(remarkRehype).use(rehypeStringify);
+      const processor1: Processor = build();
+      const processor2: Processor = build();
       const html1: string = String(processor1.processSync(':title::First Document\n'));
       const html2: string = String(processor2.processSync(':author::Jane Doe\n'));
 
