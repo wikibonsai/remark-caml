@@ -1,8 +1,8 @@
 {
   "name": "@wikibonsai/remark-caml",
-  "version": "0.0.12-rm",
+  "version": "0.1.0",
   "description": "A remark plugin for caml (semantic) attributes in markdown.",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "author": {
     "name": "manunamz",
     "email": "manunamz@pm.me"

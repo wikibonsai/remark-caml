@@ -1,8 +1,8 @@
 {
   "name": "@wikibonsai/mdast-util-caml",
-  "version": "0.0.17-md",
+  "version": "0.1.0",
   "description": "Converts a `micromark` token stream into an `mdast` syntax tree.",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "author": {
     "name": "manunamz",
     "email": "manunamz@pm.me"
@@ -32,9 +32,9 @@
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e"
   },
   "dependencies": {
-    "@wikibonsai/caml": "^0.0.12",
+    "@wikibonsai/caml": "^0.1.0",
     "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml",
-    "@wikibonsai/twine-utils": "^0.0.0",
+    "@wikibonsai/twine-utils": "^0.1.0",
     "defu": "^6.1.7",
     "mdast-util-from-markdown": "^1.3.0",
     "mdast-util-to-markdown": "^1.5.0",

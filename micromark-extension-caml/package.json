@@ -1,8 +1,8 @@
 {
   "name": "@wikibonsai/micromark-extension-caml",
-  "version": "0.0.12-mm",
+  "version": "0.1.0",
   "description": "Micromark syntax extension for caml (semantic) attributes.",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "author": {
     "name": "manunamz",
     "email": "manunamz@pm.me"
@@ -32,8 +32,8 @@
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e"
   },
   "dependencies": {
-    "@wikibonsai/caml": "^0.0.12",
-    "@wikibonsai/twine-utils": "^0.0.0",
+    "@wikibonsai/caml": "^0.1.0",
+    "@wikibonsai/twine-utils": "^0.1.0",
     "micromark-factory-space": "^1.0.0",
     "micromark-util-character": "^1.1.0",
     "micromark-util-symbol": "^1.1.0",
