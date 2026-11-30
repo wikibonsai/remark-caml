@@ -12,7 +12,7 @@ try {
 } catch {
   // eslint-disable-next-line no-console
   console.log('  [mocharc] remark-wikirefs not installed — skipping the caml + wikirefs dual (render-w-wiki.spec.ts)');
-  ignore.push('test/render-w-wiki.spec.ts');
+  ignore.push('test/api/render-w-wiki.spec.ts');
 }
 
 module.exports = {

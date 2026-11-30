@@ -5,7 +5,7 @@ import { preprocess } from 'micromark/lib/preprocess';
 import { postprocess } from 'micromark/lib/postprocess';
 import type { Event } from 'micromark-util-types';
 
-import { syntaxCaml } from '../src';
+import { syntaxCaml } from '../../src';
 
 
 /**

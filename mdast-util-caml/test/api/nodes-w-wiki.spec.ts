@@ -6,7 +6,7 @@ import * as wikirefsExtension from '@wikibonsai/micromark-extension-wikirefs';
 import * as wikirefsUtil from '@wikibonsai/mdast-util-wikirefs';
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
-import { fromMarkdownCaml } from '../src';
+import { fromMarkdownCaml } from '../../src';
 
 
 // caml + wikirefs mdast extensions co-registered (the caml side of mdast-util-wikirefs's

@@ -12,7 +12,7 @@ try {
 } catch {
   // eslint-disable-next-line no-console
   console.log('  [mocharc] wikirefs siblings not installed — skipping the caml + wikirefs dual (nodes-w-wiki.spec.ts)');
-  ignore.push('test/nodes-w-wiki.spec.ts');
+  ignore.push('test/api/nodes-w-wiki.spec.ts');
 }
 
 module.exports = {

@@ -7,9 +7,9 @@ import remarkStringify from 'remark-stringify';
 
 import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
-import { remarkCaml } from '../src';
-import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
-import { run } from './setup';
+import { remarkCaml } from '../../src';
+import { visitNodeType } from '../../../mdast-util-caml/test/util/visit';
+import { run } from '../setup';
 
 
 // caml ALONE — no wikirefs. Runs camlCases (primitives → attrbox) + camlWikiNoParseCases

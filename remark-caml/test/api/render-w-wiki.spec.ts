@@ -9,7 +9,7 @@ import { camlCases } from '@wikibonsai/caml-spec';
 import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
 import { wikiMixedCases } from '@wikibonsai/wikirefs-spec';
 
-import { buildProcessor, run } from './setup';
+import { buildProcessor, run } from '../setup';
 
 
 // caml + wikirefs co-registered, from the caml side. caml OWNS the attrbox; wikirefs

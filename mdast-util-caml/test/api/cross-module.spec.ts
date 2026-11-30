@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { fromMarkdownCaml, toMarkdownCaml } from '../src';
+import { fromMarkdownCaml, toMarkdownCaml } from '../../src';
 
 
 describe('cross-module', () => {

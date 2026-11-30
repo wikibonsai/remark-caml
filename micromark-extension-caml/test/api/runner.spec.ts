@@ -8,8 +8,8 @@ import { camlCases } from '@wikibonsai/caml-spec';
 import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
 import { makeMockOptsForRenderOnly, wikiMixedCases } from '@wikibonsai/wikirefs-spec';
 
-import type { CamlOptions } from '../src/util/types';
-import { htmlCaml, syntaxCaml } from '../src';
+import type { CamlOptions } from '../../src/util/types';
+import { htmlCaml, syntaxCaml } from '../../src';
 
 
 const mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();

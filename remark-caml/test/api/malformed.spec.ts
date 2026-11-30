@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { Processor } from 'unified';
 
-import { buildProcessor } from './setup';
+import { buildProcessor } from '../setup';
 
 
 // malformed-input (failure-tier) cases: prove the caml parser DEGRADES GRACEFULLY

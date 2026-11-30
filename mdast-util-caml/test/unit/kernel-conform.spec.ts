@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import * as kernel from '@wikibonsai/kernel-contract';
 
-import { WIKI } from '../src/util/const';
+import { WIKI } from '../../src/util/const';
 
 
 // conformance guard: mdast-util-caml keeps its own vocab consts + asserts they align

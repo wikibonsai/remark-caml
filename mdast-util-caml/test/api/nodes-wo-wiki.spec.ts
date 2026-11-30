@@ -6,14 +6,14 @@ import { defu } from 'defu';
 
 import * as camlExtension from '@wikibonsai/micromark-extension-caml';
 
-import type { TestCaseMdast, TestCaseMdastBuilder } from './types';
+import type { TestCaseMdast, TestCaseMdastBuilder } from '../types';
 import type {
   AttrBoxNode,
   AttrBoxDataNode,
-} from '../src/util/types';
-import { visitNodeType } from './util/patch-visit-util';
-import { initAttrBox, fromMarkdownCaml, toMarkdownCaml } from '../src';
-import { mdastBuilderCases, mdastCases } from './cases';
+} from '../../src/util/types';
+import { visitNodeType } from '../util/patch-visit-util';
+import { initAttrBox, fromMarkdownCaml, toMarkdownCaml } from '../../src';
+import { mdastBuilderCases, mdastCases } from '../cases';
 
 
 // setup

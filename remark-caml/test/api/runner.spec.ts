@@ -9,10 +9,10 @@ import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
 import type * as camlUtil from '@wikibonsai/mdast-util-caml';
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
-import { remarkCaml } from '../src';
-import type { TestCaseMdast } from '../../mdast-util-caml/test/types';
-import { visitNodeType } from '../../mdast-util-caml/test/util/visit';
-import { mdastCases } from '../../mdast-util-caml/test/cases';
+import { remarkCaml } from '../../src';
+import type { TestCaseMdast } from '../../../mdast-util-caml/test/types';
+import { visitNodeType } from '../../../mdast-util-caml/test/util/visit';
+import { mdastCases } from '../../../mdast-util-caml/test/cases';
 
 
 // mdast node-shape tests (mkdn -> mdast, mdast -> mkdn). the html render tests live in
