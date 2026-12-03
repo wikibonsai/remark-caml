@@ -34,9 +34,9 @@ flowchart TB
     micromark -.->|"attrBox, attrKey, attrVal tokens"| mdast
     micromark -.->|"options"| remark
     mdast -.->|"options, tree in; attrbox node out"| remark
-    micromark -.->|"markdown in; html out"| consumers
+    micromark -.->|"markdown in, html out"| consumers
     mdast -->|"attrbox-data nodes, attrbox node, markdown"| consumers
-    remark -.->|"options, processor, tree in; tree with one attrbox out"| consumers
+    remark -.->|"options, processor, tree in, tree with one attrbox out"| consumers
 
     style layers stroke:#c99a2e,stroke-width:2px,fill:none
     style remark stroke:#c99a2e,stroke-width:2px,fill:none
