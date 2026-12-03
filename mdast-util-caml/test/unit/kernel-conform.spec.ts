@@ -13,7 +13,7 @@ describe('kernel-contract conformation', () => {
   describe('WIKI (construct kinds: mdast node types)', () => {
 
     it('WIKI.ATTR', () => {
-      assert.strictEqual(WIKI.ATTR, kernel.TERM.CONCRETE.WIKI.ATTR);
+      assert.strictEqual(WIKI.ATTR, kernel.TERM.SOURCE.WIKI.ATTR);
     });
 
   });
