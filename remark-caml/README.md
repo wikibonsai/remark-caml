@@ -118,32 +118,21 @@ The plugin registers the syntax extension from [micromark-extension-caml](https:
 ```mermaid
 %% wb:diagram system
 %% wb:unbound consumers
-%% wb:pkg mext = micromark-extension-caml
-%% wb:pkg mutil = mdast-util-caml
 %% wb:role amber = writes state
 %% wb:role purple = owns state
-flowchart BT
-    consumers["<b>consumers</b><br/>own the unified processor and the tree"]
+flowchart TB
+    warn["<b>remarkV13Warning</b><br/>one-shot console warning for a remark older than v13<br/>owns: warningIssued<hr/><i>src/warn.ts</i>"]
 
     plugin["<b>remarkCaml</b><br/>attacher registers the extensions; transformer hoists every attr into one attrbox<br/>owns: attrBox flag and the extension lists on the processor data<hr/><i>src/index.ts</i>"]
 
-    warn["<b>remarkV13Warning</b><br/>one-shot console warning for a remark older than v13<br/>owns: warningIssued<hr/><i>src/warn.ts</i>"]
+    consumers["<b>consumers</b><br/>own the unified processor and the tree"]
 
-    mext["<b>micromark-extension-caml</b><br/>syntaxCaml and the option types"]
-    mutil["<b>mdast-util-caml</b><br/>fromMarkdownCaml, toMarkdownCaml, initAttrBox"]
-
-    consumers -->|"options, processor, tree"| plugin
-    plugin -->|"tree with one attrbox"| consumers
-    plugin -->|"processor"| warn
-    plugin -->|"options"| mext
-    plugin -->|"options, tree"| mutil
-    mutil -->|"attrbox node"| plugin
+    warn -.->|"processor in"| plugin
+    plugin -.->|"options, processor, tree in; tree with one attrbox out"| consumers
 
     style plugin stroke:#c99a2e,stroke-width:2px,fill:none
     style warn stroke:#9b7fc7,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
-    style mext stroke-dasharray:6 4,fill:none
-    style mutil stroke-dasharray:6 4,fill:none
 ```
 
 ## Options

@@ -20,43 +20,27 @@ The three packages stack: `micromark-extension-caml` tokenizes attrs and renders
 ```mermaid
 %% wb:diagram system
 %% wb:unbound consumers
-%% wb:pkg caml = caml
-%% wb:pkg twine = twine-utils
 %% wb:role amber = writes state
-flowchart BT
-    consumers["<b>consumers</b><br/>own the micromark call, the mdast tree, or the unified processor"]
+flowchart TB
+    subgraph layers[" "]
+        micromark["<b>micromark-extension-caml</b><br/>syntax and html extensions plus the option and attr data types<br/>owns: attrStack and curKey on the compile data<hr/><i>micromark-extension-caml/src/lib/syntax.ts, micromark-extension-caml/src/lib/html.ts, micromark-extension-caml/src/util/types.ts</i>"]
+        mdast["<b>mdast-util-caml</b><br/>from-markdown and to-markdown extensions plus the attrbox builder<br/>owns: curKey on the compile data<hr/><i>mdast-util-caml/src/lib/fromMarkdown.ts, mdast-util-caml/src/lib/attrbox.ts, mdast-util-caml/src/lib/toMarkdown.ts</i>"]
+    end
 
     remark["<b>remark-caml</b><br/>remark plugin: registers the extensions and hoists every attr into one attrbox<br/>owns: attrBox flag and the extension lists on the processor data<hr/><i>remark-caml/src/index.ts, remark-caml/src/warn.ts</i>"]
 
-    subgraph layers[" "]
-        mdast["<b>mdast-util-caml</b><br/>from-markdown and to-markdown extensions plus the attrbox builder<br/>owns: curKey on the compile data<hr/><i>mdast-util-caml/src/lib/fromMarkdown.ts, mdast-util-caml/src/lib/attrbox.ts, mdast-util-caml/src/lib/toMarkdown.ts</i>"]
-        micromark["<b>micromark-extension-caml</b><br/>syntax and html extensions plus the option and attr data types<br/>owns: attrStack and curKey on the compile data<hr/><i>micromark-extension-caml/src/lib/syntax.ts, micromark-extension-caml/src/lib/html.ts, micromark-extension-caml/src/util/types.ts</i>"]
-    end
+    consumers["<b>consumers</b><br/>own the micromark call, the mdast tree, or the unified processor"]
 
-    caml["<b>caml</b><br/>the attr grammar and value resolver"]
-    twine["<b>twine-utils</b><br/>slugs and html escaping"]
-
-    consumers -->|"options, processor, tree"| remark
-    remark -->|"tree with one attrbox"| consumers
-    remark -->|"options"| micromark
-    remark -->|"options, tree"| mdast
-    mdast -->|"attrbox node"| remark
-    consumers -->|"markdown"| micromark
-    micromark -->|"attrBox, attrKey, attrVal tokens"| mdast
-    micromark -->|"html"| consumers
+    micromark -.->|"attrBox, attrKey, attrVal tokens"| mdast
+    micromark -.->|"options"| remark
+    mdast -.->|"options, tree in; attrbox node out"| remark
+    micromark -.->|"markdown in; html out"| consumers
     mdast -->|"attrbox-data nodes, attrbox node, markdown"| consumers
-
-    mdast -.-> micromark
-    micromark -.-> caml
-    micromark -.-> twine
-    mdast -.-> caml
-    mdast -.-> twine
+    remark -.->|"options, processor, tree in; tree with one attrbox out"| consumers
 
     style layers stroke:#c99a2e,stroke-width:2px,fill:none
     style remark stroke:#c99a2e,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
-    style caml stroke-dasharray:6 4,fill:none
-    style twine stroke-dasharray:6 4,fill:none
 ```
 
 ## Contributing
