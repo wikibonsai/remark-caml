@@ -31,12 +31,12 @@ flowchart TB
 
     consumers["<b>consumers</b><br/>own the micromark call, the mdast tree, or the unified processor"]
 
-    micromark -.->|"attrBox, attrKey, attrVal tokens"| mdast
-    micromark -.->|"options"| remark
-    mdast -.->|"options, tree in; attrbox node out"| remark
+    micromark -.->|"the attr token names, the data types"| mdast
+    micromark -.->|"options in, syntax extension out"| remark
+    mdast -.->|"options and tree in, extensions and attrbox node out"| remark
     micromark -.->|"markdown in, html out"| consumers
-    mdast -->|"attrbox-data nodes, attrbox node, markdown"| consumers
-    remark -.->|"options, processor, tree in, tree with one attrbox out"| consumers
+    mdast -->|"attr tokens and tree in, attrbox-data nodes, attrbox node and markdown out"| consumers
+    remark -.->|"options, processor and tree in, extensions and tree with one attrbox out"| consumers
 
     style layers stroke:#c99a2e,stroke-width:2px,fill:none
     style remark stroke:#c99a2e,stroke-width:2px,fill:none

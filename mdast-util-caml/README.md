@@ -154,8 +154,8 @@ flowchart TB
 
     consumers["<b>consumers</b><br/>own the from-markdown and to-markdown calls and the tree"]
 
-    utils -.->|"options in, attrbox-data nodes, attrbox node, markdown out"| consumers
-    fromMarkdown -.->|"attrBox, attrKey, attrVal tokens in, attrbox-data nodes out"| consumers
+    utils -.->|"options in, attrbox-data nodes, attrbox node and markdown out"| consumers
+    fromMarkdown -.->|"attrBox, attrKey and attrVal tokens in, attrbox-data nodes out"| consumers
     attrbox -.->|"tree in, attrbox node out"| consumers
     toMarkdown -.->|"attrbox-data nodes in, markdown out"| consumers
 

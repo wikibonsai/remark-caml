@@ -85,10 +85,10 @@ flowchart TB
 
     consumers["<b>consumers</b><br/>own the micromark call and its extension lists"]
 
-    syntax -->|"attrBox, attrKey, attrVal tokens"| html
-    extensions -.->|"options in, Extension, HtmlExtension out"| consumers
-    syntax -.->|"markdown in, attrBox, attrKey, attrVal tokens out"| consumers
-    html -->|"html"| consumers
+    syntax -->|"markdown in, attrBox, attrKey and attrVal tokens out"| html
+    extensions -.->|"options in, Extension and HtmlExtension out"| consumers
+    syntax -.->|"markdown in, attrBox, attrKey and attrVal tokens out"| consumers
+    html -->|"attrBox, attrKey and attrVal tokens in, html out"| consumers
 
     style extensions stroke:#5a8fd6,stroke-width:2px,fill:none
     style html stroke:#c99a2e,stroke-width:2px,fill:none
