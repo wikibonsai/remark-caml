@@ -1,4 +1,4 @@
-/** One-shot console warning when the plugin is attached to a remark older than v13. */
+/** one-shot console warning when the plugin is attached to a remark older than v13 */
 export let warningIssued: boolean = false;
 
 export function remarkV13Warning(context: any): boolean {

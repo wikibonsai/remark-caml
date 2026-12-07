@@ -18,8 +18,10 @@ import { mdastBuilderCases, mdastCases } from '../cases';
 
 // setup
 
-// never assigned in this suite (the render-only beforeEach below is commented out);
-// defu treats undefined as an empty layer, so the merge is a no-op by design.
+/**
+ * never assigned in this suite (the render-only beforeEach below is commented out);
+ * defu treats undefined as an empty layer, so the merge is a no-op by design
+ */
 let mockOpts: Partial<camlExtension.CamlOptions> | undefined;
 let i: number = 0;
 

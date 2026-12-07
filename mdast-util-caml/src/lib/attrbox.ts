@@ -1,6 +1,6 @@
 /**
  * attrbox node builders: collect every `attrbox-data` node in a tree into one `attrbox`
- * node (aside > dl > dt/dd) carrying the hast properties the html renderer needs.
+ * node (aside > dl > dt/dd) carrying the hast properties the html renderer needs
  */
 import { defu } from 'defu';
 import * as Uni from 'unist';
@@ -26,7 +26,7 @@ interface ReqOpts {
   cssNames: camlExtension.OptCssNames;
 }
 
-/** Merge a tree's `attrbox-data` nodes into one `attrbox` node; undefined when there are none. */
+/** merge a tree's `attrbox-data` nodes into one `attrbox` node; undefined when there are none */
 export function initAttrBox(
   tree: Uni.Node,
   opts?: Partial<camlExtension.CamlOptions>,
@@ -223,10 +223,12 @@ export function addAttrVal(
   parent.children.push(valNode);
 }
 
-// caml renders a wiki attr value as a plain string span (the 'string' type class)
-// showing the literal [[fname]] — it does NOT resolve wikirefs. A co-registered
-// remark-wikirefs finds attr spans whose text is [[...]] and upgrades them to resolved
-// links in a later tree transformer (the hand-off — see caml-wikiref-handoff).
+/**
+ * caml renders a wiki attr value as a plain string span (the 'string' type class)
+ * showing the literal [[fname]] — it does NOT resolve wikirefs. A co-registered
+ * remark-wikirefs finds attr spans whose text is [[...]] and upgrades them to resolved
+ * links in a later tree transformer (the hand-off — see caml-wikiref-handoff)
+ */
 export function addWikiAttrString(
   parent: AttrBoxNode | any,
   attrtype: string | undefined,

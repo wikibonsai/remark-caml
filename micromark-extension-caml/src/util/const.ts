@@ -1,6 +1,6 @@
 /**
  * micromark-extension-caml's own consts: the character codes a caml key may contain,
- * the bullet check for `- item` value lines, and the token types the tokenizer emits.
+ * the bullet check for `- item` value lines, and the token types the tokenizer emits
  */
 import type { Code } from 'micromark-util-types';
 import { codes } from 'micromark-util-symbol/codes';

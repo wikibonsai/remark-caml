@@ -16,10 +16,10 @@ import { buildProcessor } from '../setup';
 // mocha's default timeout is the hang guard for the absurdly-long-input case; do
 // NOT raise it.
 
-// a local malformed case.
+/** a local malformed case */
 interface MalformedParams {
   mkdn: string;
-  // recognizable substrings expected in the output where passthrough is established.
+  /** recognizable substrings expected in the output where passthrough is established */
   passthrough?: string[];
 }
 

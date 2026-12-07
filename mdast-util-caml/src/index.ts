@@ -1,4 +1,4 @@
-/** mdast-util-caml: from/to-markdown extensions, the attrbox builder, and the caml node types. */
+/** mdast-util-caml: from/to-markdown extensions, the attrbox builder, and the caml node types */
 // some useful references:
 // mdast-util-to-hast: https://github.com/syntax-tree/mdast-util-to-hast
 // mdast             : https://github.com/syntax-tree/mdast

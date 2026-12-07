@@ -23,7 +23,7 @@ interface ReqOpts {
   };
 }
 
-/** mdast-util-to-markdown extension: serializes `attrbox-data` nodes back to caml attrs. */
+/** mdast-util-to-markdown extension: serializes `attrbox-data` nodes back to caml attrs */
 export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOptions> = {}): Options {
   // opts
   const defaults: ReqOpts = {

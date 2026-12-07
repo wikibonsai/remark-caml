@@ -19,7 +19,7 @@ import { remarkCaml } from '../src';
 // it via the `wikiExt` param, so caml's suite stays loadable when the optional wikirefs
 // sibling isn't installed — the dual spec is then excluded via .mocharc.cjs.
 
-// a minimal case shape (camlCases / camlWikiNoParseCases / wikiAttrCases all match).
+/** a minimal case shape (camlCases / camlWikiNoParseCases / wikiAttrCases all match) */
 export interface RenderCase {
   descr: string;
   mkdn: string;
@@ -27,9 +27,11 @@ export interface RenderCase {
   opts?: any;
 }
 
-// build a unified caml render pipeline. Pass a wikiExt (remarkWikiRefs, injected by the
-// dual spec) to co-register it AFTER remarkCaml — caml builds the attrbox, wikirefs
-// upgrades caml's wiki-valued string spans into resolved links (the hand-off).
+/**
+ * build a unified caml render pipeline. Pass a wikiExt (remarkWikiRefs, injected by the
+ * dual spec) to co-register it AFTER remarkCaml — caml builds the attrbox, wikirefs
+ * upgrades caml's wiki-valued string spans into resolved links (the hand-off)
+ */
 export function buildProcessor(testOpts: any, wikiExt?: any): Processor {
   const opts: any = defu(testOpts || {}, makeMockOptsForRenderOnly());
   let p: Processor = unified().use(remarkParse)
@@ -57,19 +59,23 @@ export function remarkifyHtml(html: string): string {
   );
 }
 
-// entity-form equivalence: rehype-stringify emits text-node quotes and `>` raw (safe
-// in text position — hast still escapes `&`/`<`), while spec html pins the escaped
-// named forms. Same decoded text either way. Scoped to quote + gt entities ONLY, so
-// real escaping regressions (`&lt;` / `&amp;`) still fail the comparison.
+/**
+ * entity-form equivalence: rehype-stringify emits text-node quotes and `>` raw (safe
+ * in text position — hast still escapes `&`/`<`), while spec html pins the escaped
+ * named forms. Same decoded text either way. Scoped to quote + gt entities ONLY, so
+ * real escaping regressions (`&lt;` / `&amp;`) still fail the comparison
+ */
 function normalizeQuoteEntities(html: string): string {
   return html.replace(/&#39;|&#x27;/g, '\'')
              .replace(/&quot;|&#x22;/g, '"')
              .replace(/&gt;|&#x3E;/gi, '>');
 }
 
-// iterate cases, render, assert. `overrides` (descr -> html) supplies per-suite expected
-// html for cases that diverge between the wo/w-wiki contexts (applied at assert-time so
-// the shared case objects are never mutated).
+/**
+ * iterate cases, render, assert. `overrides` (descr -> html) supplies per-suite expected
+ * html for cases that diverge between the wo/w-wiki contexts (applied at assert-time so
+ * the shared case objects are never mutated)
+ */
 export function run(
   contextMsg: string,
   tests: RenderCase[],

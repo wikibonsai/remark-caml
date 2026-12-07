@@ -1,4 +1,4 @@
-/** mdast node types for caml attrs: the raw `attrbox-data` node and the rendered attrbox tree. */
+/** mdast node types for caml attrs: the raw `attrbox-data` node and the rendered attrbox tree */
 import * as Uni from 'unist';
 
 import type * as camlExtension from '@wikibonsai/micromark-extension-caml';
@@ -37,6 +37,7 @@ export interface AttrBoxDataNode extends Uni.Data {
   }
 }
 
+/** the rendered attrbox: an `aside` holding the attrs' `dl`, with the attr data in `items` */
 export interface AttrBoxNode extends Uni.Parent {
   type: 'attrbox';
   children: AttrBoxListNode[];
@@ -48,6 +49,7 @@ export interface AttrBoxNode extends Uni.Parent {
   };
 }
 
+/** a `div` grouping attr keys and values */
 export interface AttrGroupNode extends Uni.Parent {
   type: 'attr-group';
   children: (AttrKeyNode | AttrValNode)[];
@@ -59,6 +61,7 @@ export interface AttrGroupNode extends Uni.Parent {
   };
 }
 
+/** the attrbox's `dl` of attr keys, values and groups */
 export interface AttrBoxListNode extends Uni.Parent {
   type: 'attrbox-list';
   children: (AttrKeyNode | AttrValNode | AttrGroupNode)[];
@@ -67,16 +70,18 @@ export interface AttrBoxListNode extends Uni.Parent {
   };
 }
 
+/** an attr key, rendered as a `dt` */
 export interface AttrKeyNode extends Uni.Parent {
   type: 'attr-key';
   children: any[]; // text node: https://github.com/syntax-tree/mdast#text
   data: {
     hName: 'dt';
-    // the key's class (key__<slug>) -- the dt wears the key's color
+    /** the key's class (key__<slug>) -- the dt wears the key's color */
     hProperties?: { className: string[] };
   }
 }
 
+/** an attr value, rendered as a `dd` */
 export interface AttrValNode extends Uni.Parent {
   type: 'attr-val';
   children: (camlExtension.AttrDataPrimitive | any)[]; // ...or caml's 'WikiAttrNode' (using 'any' to avoid importing wikirefs)
@@ -87,6 +92,7 @@ export interface AttrValNode extends Uni.Parent {
 
 // caml primitives
 
+/** a primitive caml value, rendered as a `span` */
 export interface PrimitiveAttrNode extends Uni.Parent {
   type: string;
   children: any[]; // text node: https://github.com/syntax-tree/mdast#text
@@ -100,6 +106,7 @@ export interface PrimitiveAttrNode extends Uni.Parent {
 // todo: link to micromark-extension-wikirefs instance
 // this interface is to help cut down on interdependencies between caml + wikirefs
 
+/** a wiki attr value, rendered as an `a` */
 export interface WikiAttrNode extends Uni.Parent {
   type: typeof WIKI.ATTR;
   children: any[]; // text node: https://github.com/syntax-tree/mdast#text

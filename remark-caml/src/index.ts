@@ -1,4 +1,4 @@
-/** remark-caml: the remark plugin that parses caml attrs and hoists them into one attrbox. */
+/** remark-caml: the remark plugin that parses caml attrs and hoists them into one attrbox */
 import type * as Uni from 'unist';
 
 import * as camlUtil from '@wikibonsai/mdast-util-caml';
@@ -7,7 +7,7 @@ import * as camlExtension from '@wikibonsai/micromark-extension-caml';
 import { remarkV13Warning } from './warn';
 
 
-/** remark plugin: parses caml attrs and hoists them into one attrbox at the top of the tree. */
+/** remark plugin: parses caml attrs and hoists them into one attrbox at the top of the tree */
 export function remarkCaml(
   this: any,
   opts?: Partial<camlExtension.CamlOptions>,

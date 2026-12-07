@@ -1,7 +1,8 @@
-/** Option and attr data types for the micromark-extension-caml syntax and html extensions. */
+/** option and attr data types for the micromark-extension-caml syntax and html extensions */
 
 // option types
 
+/** the css class names the html output uses */
 export interface OptCssNames {
   attr: string;
   attrbox: string;
@@ -15,10 +16,12 @@ export interface OptCssNames {
   doctype: string;
 }
 
+/** attr options: `render: false` skips the attrbox html */
 export interface OptAttr {
   render: boolean;
 }
 
+/** the markdown format attrs serialize to */
 export interface OptToMarkdown {
   format:  'none' | 'pad';// | 'pretty';   // whitespace formatting type
   listKind:  'comma' | 'mkdn';
@@ -30,11 +33,14 @@ export interface OptAttrToMkdn extends OptAttr {
   toMarkdown: Partial<OptToMarkdown>;
 }
 
+/** the options the syntax and html extensions take */
 export interface CamlOptions {
   attrs: Partial<OptAttr | OptAttrToMkdn>;
   cssNames: Partial<OptCssNames>;
-  // wiki value rendering — reuse the wikirefs plugin's resolvers when co-installed;
-  // default to micromark-extension-wikirefs' own default resolvers.
+  /**
+   * wiki value rendering — reuse the wikirefs plugin's resolvers when co-installed;
+   * default to micromark-extension-wikirefs' own default resolvers
+   */
   resolveHtmlHref?: (fname: string) => string | undefined;
   resolveHtmlText?: (fname: string) => string | undefined;
   resolveDocType?: (fname: string) => string | undefined;
@@ -43,12 +49,14 @@ export interface CamlOptions {
 
 // required options
 
+/** the required syntax options: `attrs.render` */
 export interface ReqSyntaxOpts {
   attrs: {
     render: boolean;
   };
 }
 
+/** the required html options: `attrs.render` and every css class name */
 export interface ReqHtmlOpts {
   attrs: {
     render: boolean;
@@ -59,6 +67,7 @@ export interface ReqHtmlOpts {
 // construct data types
 // (for html and ast)
 
+/** each attr key's values: primitives and wiki refs */
 export type AttrData = {
   [key: string]: (AttrDataPrimitive | WikiAttrData)[];
 };

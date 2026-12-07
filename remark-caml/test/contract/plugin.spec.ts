@@ -40,7 +40,7 @@ const testMkdn = (cse: MkdnCase): (() => void) => (): void => {
   assert.strictEqual(String(processor.processSync(cse.mkdn)), cse.out);
 };
 
-// a plugin that registers its own micromark extension before remark-caml attaches
+/** a plugin that registers its own micromark extension before remark-caml attaches */
 function remarkOtherSyntax(this: Processor): void {
   const data: Record<string, unknown[]> = this.data() as Record<string, unknown[]>;
   data.micromarkExtensions = [{}];

@@ -10,7 +10,7 @@ import type { AttrBoxDataNode } from '../util/types';
 
 // required options
 
-/** mdast-util-from-markdown extension: turns caml tokens into `attrbox-data` nodes. */
+/** mdast-util-from-markdown extension: turns caml tokens into `attrbox-data` nodes */
 export function fromMarkdownCaml(
   this: any,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

@@ -11,7 +11,7 @@ import {
 } from '../../src/lib/attrbox';
 
 
-// the builder options with every field filled, as initAttrBox passes them
+/** the builder options with every field filled, as initAttrBox passes them */
 interface BuilderOpts {
   attrs: {
     render: boolean;

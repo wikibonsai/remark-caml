@@ -45,10 +45,12 @@ function shouldSkip(descr: string): string | null {
   return null;
 }
 
-// void elements: the spec pins the html5 form (`<hr>`); micromark's compiler self-closes
-// (`<hr />`). same output, different serialization -- collapse the self-close on both
-// sides before compare (only void tags self-close in this html). NOT a behavioral fake:
-// both forms are the identical thematic break.
+/**
+ * void elements: the spec pins the html5 form (`<hr>`); micromark's compiler self-closes
+ * (`<hr />`). same output, different serialization -- collapse the self-close on both
+ * sides before compare (only void tags self-close in this html). NOT a behavioral fake:
+ * both forms are the identical thematic break
+ */
 function normalizeVoids(html: string): string {
   return html.replace(/\s*\/>/g, '>');
 }

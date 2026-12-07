@@ -1,4 +1,4 @@
-/** micromark-extension-caml: the caml syntax and html extensions plus their option types. */
+/** micromark-extension-caml: the caml syntax and html extensions plus their option types */
 export { syntaxCaml } from './lib/syntax';
 export { htmlCaml } from './lib/html';
 

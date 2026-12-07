@@ -1,6 +1,6 @@
 /**
  * micromark html extension for caml attrs: collects each attr's key and values off the
- * token stream and renders the attrbox html in place.
+ * token stream and renders the attrbox html in place
  */
 import { ok as assert } from 'uvu/assert';
 import type { CompileContext, HtmlExtension } from 'micromark-util-types';
@@ -34,11 +34,13 @@ const defaultAttrs: OptAttr = {
   render: true,
 };
 
-// Default wiki-value resolvers, DUPLICATED from micromark-extension-wikirefs so
-// micromark-extension-caml stays standalone (no wikirefs install). Media-extension
-// handling is intentionally omitted (caml attr values are note refs, not media).
-// Keep in sync with:
-// https://github.com/wikibonsai/remark-wikirefs/blob/main/micromark-extension-wikirefs/src/util/defaults.ts
+/**
+ * default wiki-value resolvers, DUPLICATED from micromark-extension-wikirefs so
+ * micromark-extension-caml stays standalone (no wikirefs install). Media-extension
+ * handling is intentionally omitted (caml attr values are note refs, not media).
+ * Keep in sync with:
+ * https://github.com/wikibonsai/remark-wikirefs/blob/main/micromark-extension-wikirefs/src/util/defaults.ts
+ */
 function defaultResolveHtmlHref(fname: string): string {
   return '/' + fname.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
 }
@@ -46,7 +48,7 @@ function defaultResolveHtmlText(fname: string): string {
   return fname.replace(/-/g, ' ');
 }
 
-/** micromark html extension: renders each caml attr as an attrbox in place. */
+/** micromark html extension: renders each caml attr as an attrbox in place */
 export function htmlCaml(opts: Partial<CamlOptions> = {}): HtmlExtension {
   const cssNames: OptCssNames = { ...defaultCssNames, ...opts?.cssNames };
   const attrsOpts: OptAttr = { ...defaultAttrs, ...opts?.attrs };

@@ -1,6 +1,6 @@
 /**
  * micromark syntax extension for caml attrs: a document (container) construct that
- * tokenizes `: key :: value` lines, comma lists, `- item` value lines, and block scalars.
+ * tokenizes `: key :: value` lines, comma lists, `- item` value lines, and block scalars
  */
 import type { Code, Construct, Extension, Point } from 'micromark-util-types';
 import { ConstructRecord } from 'micromark/dev/lib/create-tokenizer';
@@ -32,17 +32,20 @@ import {
 // markers inherited from caml-mkdn (the single source of truth), consumed char-by-char
 // via `.charCodeAt()` / `.length` — mirrors micromark-extension-wikirefs' use of
 // `wikirefs.CONST.MARKER.PREFIX` / `.TYPE`.
+
 const keyPrefixMarker: string = caml.CONST.MARKER.KEY_PRFX;
 const keyMarker: string = caml.CONST.MARKER.COL;
 
-// internal line endings inside a multi-line block scalar. NOT `types.lineEnding`:
-// the default html compiler renders `lineEnding` as a literal '\n', which would leak
-// stray newlines before the attrbox. an unknown type has no compiler handler (emits
-// nothing); the block's raw text is still captured by the enclosing camlValTxt token
-// via sliceSerialize (position-based), so resolve() sees the whole block.
+/**
+ * internal line endings inside a multi-line block scalar. NOT `types.lineEnding`:
+ * the default html compiler renders `lineEnding` as a literal '\n', which would leak
+ * stray newlines before the attrbox. an unknown type has no compiler handler (emits
+ * nothing); the block's raw text is still captured by the enclosing camlValTxt token
+ * via sliceSerialize (position-based), so resolve() sees the whole block
+ */
 const camlValLineEnding: string = 'camlValLineEnding';
 
-// cross-line state carried on `self.containerState` (micromark restores it per line).
+/** cross-line state carried on `self.containerState` (micromark restores it per line) */
 interface CamlContainerState {
   open?: boolean;       // camlAttr enter emitted
   isListMkdn?: boolean; // this attr expects '- item' value lines on subsequent lines
@@ -58,7 +61,7 @@ interface CamlContainerState {
 // a bare key (`key::\n- item`) needs a non-consuming lookahead for a '- ' first item;
 // if absent, the attr opens with an empty value.
 
-/** micromark syntax extension: tokenizes caml attrs as a document construct. */
+/** micromark syntax extension: tokenizes caml attrs as a document construct */
 export const syntaxCaml = (function (
   opts?: Partial<CamlOptions>, // eslint-disable-line @typescript-eslint/no-unused-vars
 ): Extension {
