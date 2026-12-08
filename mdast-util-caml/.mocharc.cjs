@@ -5,7 +5,7 @@
 // specs (caml-alone nodes, cross-module) don't touch the siblings and always run.
 // The gate resolves the SAME scoped names the dual spec statically imports, so gate
 // and import can't disagree (a resolvable gate + unresolvable import would crash, not skip).
-const ignore = [];
+const ignore = ['test/**/!(*.spec).ts'];
 try {
   require.resolve('@wikibonsai/micromark-extension-wikirefs');
   require.resolve('@wikibonsai/mdast-util-wikirefs');
@@ -17,7 +17,7 @@ try {
 
 module.exports = {
   extension: ['ts'],
-  spec: 'test/**/*.spec.ts',
+  recursive: true,
   ignore,
   // babel ESM loader transpiles .ts AND wraps it with babel-plugin-istanbul so
   // istanbul (collected by nyc with instrument: false) gets real func/branch
