@@ -230,7 +230,7 @@ Classname prefix for a wikiattr value's document type, when a `resolveDocType` r
 ### `remarkCaml()`
 
 ```ts
-remarkCaml(opts?: Partial<CamlOptions>): (tree: Parent) => void
+remarkCaml(opts?: CamlOptionOverrides): (tree: Parent) => void
 ```
 
 The remark plugin. Pass it to `unified().use()`. It registers the caml syntax, fromMarkdown and toMarkdown extensions on the processor. With `attrs.render` on, its transformer merges every attr into one attrbox at the top of the tree and drops the in-place `attrbox-data` nodes. Register it before remark-wikirefs, so that plugin leaves attr parsing to this one.

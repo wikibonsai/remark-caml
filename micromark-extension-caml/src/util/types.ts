@@ -16,9 +16,28 @@ export interface OptCssNames {
   doctype: string;
 }
 
+/** css class name overrides: any OptCssNames name, each optional; an unset one keeps its default */
+export interface OptCssNameOverrides {
+  attr?: string;
+  attrbox?: string;
+  attrItem?: string;
+  key?: string;
+  // [[wikiattrs]]-related
+  invalid?: string;
+  wiki?: string;
+  // types
+  reftype?: string;
+  doctype?: string;
+}
+
 /** attr options: `render: false` skips the attrbox html */
 export interface OptAttr {
   render: boolean;
+}
+
+/** attr overrides: any OptAttr field, each optional */
+export interface OptAttrOverrides {
+  render?: boolean;
 }
 
 /** the markdown format attrs serialize to */
@@ -28,19 +47,41 @@ export interface OptToMarkdown {
   prefixed: boolean;                       // colon ':' prefix before linktype text for attr wikilinks
 }
 
+/** markdown format overrides: any OptToMarkdown field, each optional */
+export interface OptToMarkdownOverrides {
+  format?: 'none' | 'pad';
+  listKind?: 'comma' | 'mkdn';
+  prefixed?: boolean;
+}
+
 // 'mdast-toMarkdown'
 export interface OptAttrToMkdn extends OptAttr {
-  toMarkdown: Partial<OptToMarkdown>;
+  toMarkdown: OptToMarkdownOverrides;
+}
+
+/** attr overrides with the markdown format: any OptAttrToMkdn field, each optional */
+export interface OptAttrToMkdnOverrides extends OptAttrOverrides {
+  toMarkdown?: OptToMarkdownOverrides;
 }
 
 /** the options the syntax and html extensions take */
 export interface CamlOptions {
-  attrs: Partial<OptAttr | OptAttrToMkdn>;
-  cssNames: Partial<OptCssNames>;
+  attrs: OptAttrOverrides | OptAttrToMkdnOverrides;
+  cssNames: OptCssNameOverrides;
   /**
    * wiki value rendering — reuse the wikirefs plugin's resolvers when co-installed;
    * default to micromark-extension-wikirefs' own default resolvers
    */
+  resolveHtmlHref?: (fname: string) => string | undefined;
+  resolveHtmlText?: (fname: string) => string | undefined;
+  resolveDocType?: (fname: string) => string | undefined;
+  baseUrl?: string;
+}
+
+/** the options every entry point takes: any CamlOptions field, each optional */
+export interface CamlOptionOverrides {
+  attrs?: OptAttrOverrides | OptAttrToMkdnOverrides;
+  cssNames?: OptCssNameOverrides;
   resolveHtmlHref?: (fname: string) => string | undefined;
   resolveHtmlText?: (fname: string) => string | undefined;
   resolveDocType?: (fname: string) => string | undefined;

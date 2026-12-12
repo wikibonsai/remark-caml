@@ -199,7 +199,7 @@ See [`remark-caml` readme](https://github.com/wikibonsai/remark-caml#options-des
 ### `fromMarkdownCaml()`
 
 ```ts
-fromMarkdownCaml(opts?: Partial<CamlOptions>): Extension
+fromMarkdownCaml(opts?: CamlOptionOverrides): Extension
 ```
 
 The fromMarkdown extension. It turns each attr's tokens into one `attrbox-data` node whose `data.items` maps each key to its resolved values. Pass it in `mdastExtensions`, beside micromark's `syntaxCaml()`.
@@ -210,7 +210,7 @@ The fromMarkdown extension. It turns each attr's tokens into one `attrbox-data` 
 ### `toMarkdownCaml()`
 
 ```ts
-toMarkdownCaml(opts?: Partial<CamlOptions>): Options
+toMarkdownCaml(opts?: CamlOptionOverrides): Options
 ```
 
 The toMarkdown extension. It serializes `attrbox-data` nodes back to caml attr lines, formatted by `attrs.toMarkdown`.
@@ -221,7 +221,7 @@ The toMarkdown extension. It serializes `attrbox-data` nodes back to caml attr l
 ### `initAttrBox()`
 
 ```ts
-initAttrBox(tree: Node, opts?: Partial<CamlOptions>): AttrBoxNode | undefined
+initAttrBox(tree: Node, opts?: CamlOptionOverrides): AttrBoxNode | undefined
 ```
 
 Merges every `attrbox-data` node in a tree into one `attrbox` node, with the hast hints a renderer needs. The values of a key that repeats across attrs collect under that key.

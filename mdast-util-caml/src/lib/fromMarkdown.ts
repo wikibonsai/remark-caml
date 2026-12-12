@@ -14,7 +14,7 @@ import type { AttrBoxDataNode } from '../util/types';
 export function fromMarkdownCaml(
   this: any,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  opts?: Partial<camlExtension.CamlOptions>,
+  opts?: camlExtension.CamlOptionOverrides,
 ): Extension {
   // note: enter/exit keys should match a token name
   return {

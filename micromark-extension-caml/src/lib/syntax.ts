@@ -21,7 +21,7 @@ import { factorySpace } from 'micromark-factory-space';
 
 import * as caml from '@wikibonsai/caml';
 
-import { CamlOptions } from '../util/types';
+import { CamlOptionOverrides } from '../util/types';
 import { keyUsableCharCodes } from '../util/const';
 import {
   markdownBullet,
@@ -63,7 +63,7 @@ interface CamlContainerState {
 
 /** micromark syntax extension: tokenizes caml attrs as a document construct */
 export const syntaxCaml = (function (
-  opts?: Partial<CamlOptions>, // eslint-disable-line @typescript-eslint/no-unused-vars
+  opts?: CamlOptionOverrides, // eslint-disable-line @typescript-eslint/no-unused-vars
 ): Extension {
   const document: ConstructRecord = {} as ConstructRecord;
   const construct: Construct = {

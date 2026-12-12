@@ -29,7 +29,7 @@ interface ReqOpts {
 /** merge a tree's `attrbox-data` nodes into one `attrbox` node; undefined when there are none */
 export function initAttrBox(
   tree: Uni.Node,
-  opts?: Partial<camlExtension.CamlOptions>,
+  opts?: camlExtension.CamlOptionOverrides,
 ): AttrBoxNode | undefined {
   // opts
   const defaults: ReqOpts = {

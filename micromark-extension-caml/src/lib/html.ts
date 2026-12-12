@@ -12,6 +12,7 @@ import * as twine from '@wikibonsai/twine-utils';
 import type {
   AttrData,
   AttrDataPrimitive,
+  CamlOptionOverrides,
   CamlOptions,
   OptAttr,
   OptCssNames,
@@ -49,7 +50,7 @@ function defaultResolveHtmlText(fname: string): string {
 }
 
 /** micromark html extension: renders each caml attr as an attrbox in place */
-export function htmlCaml(opts: Partial<CamlOptions> = {}): HtmlExtension {
+export function htmlCaml(opts: CamlOptionOverrides = {}): HtmlExtension {
   const cssNames: OptCssNames = { ...defaultCssNames, ...opts?.cssNames };
   const attrsOpts: OptAttr = { ...defaultAttrs, ...opts?.attrs };
   const resolveHtmlHref: (fname: string) => string | undefined =

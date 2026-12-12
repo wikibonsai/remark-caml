@@ -100,7 +100,7 @@ flowchart TB
 ### `syntaxCaml()`
 
 ```ts
-syntaxCaml(opts?: Partial<CamlOptions>): Extension
+syntaxCaml(opts?: CamlOptionOverrides): Extension
 ```
 
 The micromark syntax extension. It tokenizes each caml attr as a document construct and emits `attrBox`, `attrKey` and `attrVal` tokens. Pass it in `extensions`.
@@ -111,10 +111,25 @@ The micromark syntax extension. It tokenizes each caml attr as a document constr
 ### `htmlCaml()`
 
 ```ts
-htmlCaml(opts?: Partial<CamlOptions>): HtmlExtension
+htmlCaml(opts?: CamlOptionOverrides): HtmlExtension
 ```
 
 The micromark html extension. It renders each attr in place as its own attrbox: an `<aside class="attrbox">` holding a `<dl>` with a `<dt>` per key and a `<dd>` per value. Pass it in `htmlExtensions`, beside `syntaxCaml()`. With `attrs.render` off, it renders nothing for the attr.
 
 - `opts`: the css names, the render toggle and the wiki value resolvers (see [Options](#options)).
 - returns: the html extension.
+
+### `CamlOptionOverrides`
+
+```ts
+interface CamlOptionOverrides {
+  attrs?: OptAttrOverrides | OptAttrToMkdnOverrides;
+  cssNames?: OptCssNameOverrides;
+  resolveHtmlHref?: (fname: string) => string | undefined;
+  resolveHtmlText?: (fname: string) => string | undefined;
+  resolveDocType?: (fname: string) => string | undefined;
+  baseUrl?: string;
+}
+```
+
+The options both extensions take: each `CamlOptions` field, optional, and an unset one keeps its default. Each nested options type has a twin with every field optional: `OptCssNameOverrides`, `OptAttrOverrides`, `OptAttrToMkdnOverrides`, and `OptToMarkdownOverrides` for `attrs.toMarkdown`.

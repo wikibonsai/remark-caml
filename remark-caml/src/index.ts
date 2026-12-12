@@ -10,7 +10,7 @@ import { remarkV13Warning } from './warn';
 /** remark plugin: parses caml attrs and hoists them into one attrbox at the top of the tree */
 export function remarkCaml(
   this: any,
-  opts?: Partial<camlExtension.CamlOptions>,
+  opts?: camlExtension.CamlOptionOverrides,
 ): (tree: Uni.Parent) => void {
   const doRenderAttrBox: boolean = opts?.attrs?.render ?? true;
   const data: Record<string, any> = this.data();
