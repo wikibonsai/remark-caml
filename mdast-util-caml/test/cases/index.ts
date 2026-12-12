@@ -11,7 +11,7 @@ import { unprefixedListMkdnCases } from './unprefixed-list-mkdn';
 
 import { mdastAttrBoxCases } from './mdast-attrbox-builder';
 
-/* eslint-disable @stylistic/indent, @stylistic/max-len */ // aligned concat table
+/* eslint-disable @stylistic/max-len */ // aligned concat table
 const mdastSingleCases   : TestCaseMdast[] = ([] as TestCaseMdast[]).concat(prefixedSingleCases)
                                                                     .concat(unprefixedSingleCases);
 const mdastListCommaCases: TestCaseMdast[] = ([] as TestCaseMdast[]).concat(prefixedListCommaCases)
@@ -22,7 +22,7 @@ const mdastCases         : TestCaseMdast[] = ([] as TestCaseMdast[]).concat(mdas
                                                                     .concat(mdastListCommaCases)
                                                                     .concat(mdastListMkdnCases);
 const mdastBuilderCases  : TestCaseMdastBuilder[] = ([] as TestCaseMdastBuilder[]).concat(mdastAttrBoxCases);
-/* eslint-enable @stylistic/indent, @stylistic/max-len */
+/* eslint-enable @stylistic/max-len */
 
 // export
 
