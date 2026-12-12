@@ -135,25 +135,28 @@ describe('micromark-extension-caml: header/label demotes to a typed wikilink (no
 // footnote rows (a gfm-render concern, covered in the wikirefs parsers), caml:false rows
 // (caml legitimately eats them), and multi-line "link on a later line" rows (the empty
 // `: key ::` is a separate key-only line, legitimately an in-progress attr).
-describe('micromark-extension-caml: same-line wikiattr -> wikilink fall-throughs (no attrbox)', () => {
+describe(
+  'micromark-extension-caml: same-line wikiattr -> wikilink fall-throughs (no attrbox)',
+  () => {
 
-  const render = (mkdn: string): string => micromark(mkdn, {
-    extensions: [syntaxCaml()],
-    htmlExtensions: [htmlCaml(mockOpts)],
-  } as any);
+    const render = (mkdn: string): string => micromark(mkdn, {
+      extensions: [syntaxCaml()],
+      htmlExtensions: [htmlCaml(mockOpts)],
+    } as any);
 
-  const declineCases: WikiRefTestCase[] = wikiMixedCases.filter(
-    (tc) =>
-      tc.descr.includes('fall-through; wikiattr -> wikilink')
-      && !tc.descr.includes('footnote')
-      && tc.caml !== false
-      && !tc.mkdn.includes('\n\n'),
-  );
+    const declineCases: WikiRefTestCase[] = wikiMixedCases.filter(
+      (tc) =>
+        tc.descr.includes('fall-through; wikiattr -> wikilink')
+        && !tc.descr.includes('footnote')
+        && tc.caml !== false
+        && !tc.mkdn.includes('\n\n'),
+    );
 
-  for (const tc of declineCases) {
-    it(`declines (spec): ${tc.descr}`, () => {
-      assert.ok(!render(tc.mkdn).includes('attrbox'));
-    });
-  }
+    for (const tc of declineCases) {
+      it(`declines (spec): ${tc.descr}`, () => {
+        assert.ok(!render(tc.mkdn).includes('attrbox'));
+      });
+    }
 
-});
+  },
+);

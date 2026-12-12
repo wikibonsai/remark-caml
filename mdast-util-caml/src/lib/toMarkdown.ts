@@ -102,7 +102,8 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
     }
 
     for (const [key, items] of Object.entries(attrs)) {
-      const vals: (camlExtension.WikiAttrData | caml.CamlValData)[] = items as (camlExtension.WikiAttrData | caml.CamlValData)[];
+      const vals: (camlExtension.WikiAttrData | caml.CamlValData)[] =
+        items as (camlExtension.WikiAttrData | caml.CamlValData)[];
       // key
       const nodeKey: string = safe(
         context,

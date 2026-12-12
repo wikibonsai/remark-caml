@@ -118,7 +118,8 @@ describe('contract: remark-caml', () => {
     it('custom css names replace the default classes', testHtml({
       mkdn: ':k::v\n',
       opts: { attrs: {}, cssNames: { attrbox: 'ab', attrItem: 'ai', key: 'k-', attr: 'at' } },
-      html: '<aside class="ab"><dl><div class="ai"><dt class="k-k">k</dt><dd><span class="at string">v</span></dd></div></dl></aside>',
+      html:
+        '<aside class="ab"><dl><div class="ai"><dt class="k-k">k</dt><dd><span class="at string">v</span></dd></div></dl></aside>',
     }));
 
     it('render off leaves an empty div where the attr was', testHtml({
@@ -135,7 +136,10 @@ describe('contract: remark-caml', () => {
 
     it('render off with markdown options serializes a padded comma list', testMkdn({
       mkdn: ':tags::a, b\n',
-      opts: { attrs: { render: false, toMarkdown: { listKind: 'comma', format: 'pad' } }, cssNames: {} },
+      opts: {
+        attrs: { render: false, toMarkdown: { listKind: 'comma', format: 'pad' } },
+        cssNames: {},
+      },
       out: ': tags :: a, b\n',
     }));
 
@@ -159,7 +163,10 @@ describe('contract: remark-caml', () => {
       } finally {
         console.warn = consoleWarn;
       }
-      assert.deepStrictEqual(warnings, [['[remark-caml] Warning: please upgrade to remark 13 to use this plugin']]);
+      assert.deepStrictEqual(
+        warnings,
+        [['[remark-caml] Warning: please upgrade to remark 13 to use this plugin']],
+      );
     });
 
   });

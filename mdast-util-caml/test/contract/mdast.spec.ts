@@ -34,7 +34,10 @@ interface ToCase {
 const testToMarkdown = (cse: ToCase): (() => void) => (): void => {
   const root: Uni.Parent = {
     type: 'root',
-    children: [{ type: 'paragraph', children: [{ type: 'attrbox-data', data: { items: cse.items } }] } as Uni.Parent],
+    children: [{
+      type: 'paragraph',
+      children: [{ type: 'attrbox-data', data: { items: cse.items } }],
+    } as Uni.Parent],
   };
   // @ts-expect-error: toMarkdown types its tree as an mdast root, which has no attrbox-data child
   const mkdn: string = toMarkdown(root, { extensions: [toMarkdownCaml(cse.opts)] });
@@ -60,7 +63,14 @@ function str(value: string): camlExtension.AttrDataPrimitive {
 }
 
 function wiki(filename: string): camlExtension.WikiAttrData {
-  return { type: 'wiki', doctype: '', filename, htmlHref: '/' + filename, htmlText: filename, baseUrl: '' };
+  return {
+    type: 'wiki',
+    doctype: '',
+    filename,
+    htmlHref: '/' + filename,
+    htmlText: filename,
+    baseUrl: '',
+  };
 }
 
 describe('contract: mdast-util-caml', () => {
@@ -76,9 +86,15 @@ describe('contract: mdast-util-caml', () => {
           children: [{
             type: 'attrbox-data',
             data: { items: { key: [{ type: 'string', string: 'value', value: 'value' }] } },
-            position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 2, column: 1, offset: 12 } },
+            position: {
+              start: { line: 1, column: 1, offset: 0 },
+              end: { line: 2, column: 1, offset: 12 },
+            },
           }],
-          position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 2, column: 1, offset: 12 } },
+          position: {
+            start: { line: 1, column: 1, offset: 0 },
+            end: { line: 2, column: 1, offset: 12 },
+          },
         },
       }));
 
@@ -95,11 +111,20 @@ describe('contract: mdast-util-caml', () => {
             children: [{
               type: 'text',
               value: ':: value',
-              position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 1, column: 9, offset: 8 } },
+              position: {
+                start: { line: 1, column: 1, offset: 0 },
+                end: { line: 1, column: 9, offset: 8 },
+              },
             }],
-            position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 1, column: 9, offset: 8 } },
+            position: {
+              start: { line: 1, column: 1, offset: 0 },
+              end: { line: 1, column: 9, offset: 8 },
+            },
           }],
-          position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 2, column: 1, offset: 9 } },
+          position: {
+            start: { line: 1, column: 1, offset: 0 },
+            end: { line: 2, column: 1, offset: 9 },
+          },
         },
       }));
 
@@ -114,9 +139,15 @@ describe('contract: mdast-util-caml', () => {
           children: [{
             type: 'attrbox-data',
             data: { items: { key: [{ type: 'null', string: '', value: null }] } },
-            position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 2, column: 1, offset: 7 } },
+            position: {
+              start: { line: 1, column: 1, offset: 0 },
+              end: { line: 2, column: 1, offset: 7 },
+            },
           }],
-          position: { start: { line: 1, column: 1, offset: 0 }, end: { line: 2, column: 1, offset: 7 } },
+          position: {
+            start: { line: 1, column: 1, offset: 0 },
+            end: { line: 2, column: 1, offset: 7 },
+          },
         },
       }));
 
@@ -164,11 +195,14 @@ describe('contract: mdast-util-caml', () => {
             + '- [[b]]\n',
       }));
 
-      it('a wiki list with the comma list kind serializes as a comma list of wikirefs', testToMarkdown({
-        items: { rel: [wiki('a'), wiki('b')] },
-        opts: { attrs: { toMarkdown: { listKind: 'comma' } }, cssNames: {} },
-        mkdn: ':rel::[[a]],[[b]]\n',
-      }));
+      it(
+        'a wiki list with the comma list kind serializes as a comma list of wikirefs',
+        testToMarkdown({
+          items: { rel: [wiki('a'), wiki('b')] },
+          opts: { attrs: { toMarkdown: { listKind: 'comma' } }, cssNames: {} },
+          mkdn: ':rel::[[a]],[[b]]\n',
+        }),
+      );
 
       // bug: items { a: [1], b: [2] } with the default prefixed: true
       // expected ':a::1\n:b::2\n'; actual ':a::1\nb::2\n' (only the first key gets the prefix)
@@ -201,7 +235,11 @@ describe('contract: mdast-util-caml', () => {
               {
                 type: 'attr-group',
                 children: [
-                  { type: 'attr-key', children: [{ type: 'text', value: 'a' }], data: { hName: 'dt', hProperties: { className: ['key__a'] } } },
+                  {
+                    type: 'attr-key',
+                    children: [{ type: 'text', value: 'a' }],
+                    data: { hName: 'dt', hProperties: { className: ['key__a'] } },
+                  },
                   {
                     type: 'attr-val',
                     children: [{
@@ -226,7 +264,11 @@ describe('contract: mdast-util-caml', () => {
               {
                 type: 'attr-group',
                 children: [
-                  { type: 'attr-key', children: [{ type: 'text', value: 'b' }], data: { hName: 'dt', hProperties: { className: ['key__b'] } } },
+                  {
+                    type: 'attr-key',
+                    children: [{ type: 'text', value: 'b' }],
+                    data: { hName: 'dt', hProperties: { className: ['key__b'] } },
+                  },
                   {
                     type: 'attr-val',
                     children: [{
@@ -244,7 +286,10 @@ describe('contract: mdast-util-caml', () => {
           }],
           data: {
             items: {
-              a: [{ type: 'int', string: '1', value: 1 }, { type: 'string', string: 'x', value: 'x' }],
+              a: [
+                { type: 'int', string: '1', value: 1 },
+                { type: 'string', string: 'x', value: 'x' },
+              ],
               b: [{ type: 'string', string: 'y', value: 'y' }],
             },
             hName: 'aside',
@@ -263,7 +308,11 @@ describe('contract: mdast-util-caml', () => {
             children: [{
               type: 'attr-group',
               children: [
-                { type: 'attr-key', children: [{ type: 'text', value: 'k' }], data: { hName: 'dt', hProperties: { className: ['k-k'] } } },
+                {
+                  type: 'attr-key',
+                  children: [{ type: 'text', value: 'k' }],
+                  data: { hName: 'dt', hProperties: { className: ['k-k'] } },
+                },
                 {
                   type: 'attr-val',
                   children: [{

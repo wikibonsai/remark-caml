@@ -50,22 +50,37 @@ describe('caml + wikirefs (co-registered)', () => {
     // the string-span -> resolved <a> flip in the RENDERED attrbox is wikirefs' job at the
     // remark transformer layer, so it is NOT applied at this raw mdast-util layer.
     assert.strictEqual(box.data.items.attrtype[0].type, 'wiki', 'caml attr value typed as wiki');
-    assert.strictEqual(box.data.items.attrtype[0].filename, 'fname-a', 'caml attr wiki value resolves to fname-a');
+    assert.strictEqual(
+      box.data.items.attrtype[0].filename,
+      'fname-a',
+      'caml attr wiki value resolves to fname-a',
+    );
     const link: any = find(tree, 'wikilink');
     assert.ok(link, 'wikirefs wikilink node present');
     assert.strictEqual(link.data.item.filename, 'fname-b', 'wikirefs inline link = fname-b');
   });
 
-  it('caml attr wiki value carries resolved data (the anchor flip itself is a remark concern)', () => {
-    const tree: any = parse(':attrtype::[[fname-a]]\n');
-    const box: any = find(tree, 'attrbox-data');
-    // resolved data at the mdast-util layer = type + resolved filename/htmlHref/htmlText,
-    // populated by wikirefs' co-registered mdast extension. the string-span -> resolved <a>
-    // FLIP in the rendered attrbox is applied by remark-wikirefs's tree transformer,
-    // covered by remark-wikirefs's render-w-caml — not here.
-    assert.strictEqual(box.data.items.attrtype[0].type, 'wiki', 'value typed as wiki');
-    assert.strictEqual(box.data.items.attrtype[0].filename, 'fname-a', 'wiki attr value carries its resolved filename');
-    assert.strictEqual(box.data.items.attrtype[0].htmlHref, '/tests/fixtures/fname-a', 'wiki attr value carries its resolved htmlHref');
-  });
+  it(
+    'caml attr wiki value carries resolved data (the anchor flip itself is a remark concern)',
+    () => {
+      const tree: any = parse(':attrtype::[[fname-a]]\n');
+      const box: any = find(tree, 'attrbox-data');
+      // resolved data at the mdast-util layer = type + resolved filename/htmlHref/htmlText,
+      // populated by wikirefs' co-registered mdast extension. the string-span -> resolved <a>
+      // FLIP in the rendered attrbox is applied by remark-wikirefs's tree transformer,
+      // covered by remark-wikirefs's render-w-caml — not here.
+      assert.strictEqual(box.data.items.attrtype[0].type, 'wiki', 'value typed as wiki');
+      assert.strictEqual(
+        box.data.items.attrtype[0].filename,
+        'fname-a',
+        'wiki attr value carries its resolved filename',
+      );
+      assert.strictEqual(
+        box.data.items.attrtype[0].htmlHref,
+        '/tests/fixtures/fname-a',
+        'wiki attr value carries its resolved htmlHref',
+      );
+    },
+  );
 
 });

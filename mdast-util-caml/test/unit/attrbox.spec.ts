@@ -122,38 +122,41 @@ describe('attrbox', () => {
       },
     }));
 
-    it('a multi-line value shows its resolved text with br elements and kept indents', testAddAttrVal({
-      val: {
-        type: 'string',
-        string: '|\n'
-              + '  a\n'
-              + '    b\n',
-        value: 'a\n'
-             + '  b\n',
-      },
-      expected: {
-        type: 'attr-val',
-        children: [{
+    it(
+      'a multi-line value shows its resolved text with br elements and kept indents',
+      testAddAttrVal({
+        val: {
           type: 'string',
+          string: '|\n'
+                + '  a\n'
+                + '    b\n',
+          value: 'a\n'
+               + '  b\n',
+        },
+        expected: {
+          type: 'attr-val',
           children: [{
-            type: 'text',
-            value: 'a\n'
-                 + '  b\n',
+            type: 'string',
+            children: [{
+              type: 'text',
+              value: 'a\n'
+                   + '  b\n',
+            }],
+            data: {
+              hName: 'span',
+              hProperties: { className: ['attr', 'string'] },
+              hChildren: [
+                { type: 'text', value: 'a' },
+                { type: 'element', tagName: 'br', properties: {}, children: [] },
+                { type: 'text', value: '  b' },
+                { type: 'element', tagName: 'br', properties: {}, children: [] },
+              ],
+            },
           }],
-          data: {
-            hName: 'span',
-            hProperties: { className: ['attr', 'string'] },
-            hChildren: [
-              { type: 'text', value: 'a' },
-              { type: 'element', tagName: 'br', properties: {}, children: [] },
-              { type: 'text', value: '  b' },
-              { type: 'element', tagName: 'br', properties: {}, children: [] },
-            ],
-          },
-        }],
-        data: { hName: 'dd' },
-      },
-    }));
+          data: { hName: 'dd' },
+        },
+      }),
+    );
 
     it('a value with no type gets the valtype-error class', testAddAttrVal({
       val: { type: '', string: 'v', value: 'v' },

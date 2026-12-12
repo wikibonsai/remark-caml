@@ -84,7 +84,8 @@ export interface AttrKeyNode extends Uni.Parent {
 /** an attr value, rendered as a `dd` */
 export interface AttrValNode extends Uni.Parent {
   type: 'attr-val';
-  children: (camlExtension.AttrDataPrimitive | any)[]; // ...or caml's 'WikiAttrNode' (using 'any' to avoid importing wikirefs)
+  // ...or caml's 'WikiAttrNode' (using 'any' to avoid importing wikirefs)
+  children: (camlExtension.AttrDataPrimitive | any)[];
   data: {
     hName: 'dd';
   }

@@ -39,7 +39,12 @@ describe('remark-caml: caml + wikirefs', () => {
 
   describe('render; mkdn -> html (caml + wikirefs)', () => {
 
-    run('camlCases (caml owns attrbox; wikirefs stands down for primitives)', camlCases, undefined, wikirefsPlugin.remarkWikiRefs);
+    run(
+      'camlCases (caml owns attrbox; wikirefs stands down for primitives)',
+      camlCases,
+      undefined,
+      wikirefsPlugin.remarkWikiRefs,
+    );
 
   });
 
@@ -51,35 +56,40 @@ describe('remark-caml: caml + wikirefs', () => {
   // must emit NO attrbox-data for any of them. footnote rows are excluded (a wikiref-render
   // concern covered in the wikirefs parsers), as are `caml: false` rows (a wikirefs-ALONE
   // reading). This pins caml's half of the handoff: hands these lines off, keeps no attr.
-  describe('caml<->wikiref handoff (attrbox-data payload; non-bare values demote, caml yields no attr)', () => {
+  describe(
+    'caml<->wikiref handoff (attrbox-data payload; non-bare values demote, caml yields no attr)',
+    () => {
 
-    function actualPairs(mkdn: string): [string, string][] {
-      const processor: Processor = buildProcessor({}, wikirefsPlugin.remarkWikiRefs);
-      const tree: any = processor.parse(mkdn);
-      const pairs: [string, string][] = [];
-      (function walk(node: any): void {
-        if (node.type === 'attrbox-data' && node.data?.items) {
-          for (const [key, items] of Object.entries(node.data.items as Record<string, any[]>)) {
-            for (const item of items) {
-              pairs.push([key, String(item.string ?? item.value).replace(/\n+$/, '')]);
+      function actualPairs(mkdn: string): [string, string][] {
+        const processor: Processor = buildProcessor({}, wikirefsPlugin.remarkWikiRefs);
+        const tree: any = processor.parse(mkdn);
+        const pairs: [string, string][] = [];
+        (function walk(node: any): void {
+          if (node.type === 'attrbox-data' && node.data?.items) {
+            for (const [key, items] of Object.entries(node.data.items as Record<string, any[]>)) {
+              for (const item of items) {
+                pairs.push([key, String(item.string ?? item.value).replace(/\n+$/, '')]);
+              }
             }
           }
-        }
-        (node.children || []).forEach(walk);
-      })(tree);
-      return pairs;
-    }
+          (node.children || []).forEach(walk);
+        })(tree);
+        return pairs;
+      }
 
-    const handoffCases: WikiRefTestCase[] = wikiMixedCases.filter((tc: WikiRefTestCase) => tc.descr.includes('fall-through; wikiattr -> wikilink'))
-                                                          .filter((tc: WikiRefTestCase) => !tc.descr.includes('footnote'))
-                                                          .filter((tc: WikiRefTestCase) => tc.caml !== false);
+      const handoffCases: WikiRefTestCase[] =
+        wikiMixedCases
+          .filter((tc: WikiRefTestCase) => tc.descr.includes('fall-through; wikiattr -> wikilink'))
+          .filter((tc: WikiRefTestCase) => !tc.descr.includes('footnote'))
+          .filter((tc: WikiRefTestCase) => tc.caml !== false);
 
-    for (const testcase of handoffCases) {
-      it(testcase.descr, () => {
-        assert.deepStrictEqual(actualPairs(testcase.mkdn), []);
-      });
-    }
+      for (const testcase of handoffCases) {
+        it(testcase.descr, () => {
+          assert.deepStrictEqual(actualPairs(testcase.mkdn), []);
+        });
+      }
 
-  });
+    },
+  );
 
 });
