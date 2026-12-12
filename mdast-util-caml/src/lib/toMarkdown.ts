@@ -3,7 +3,6 @@ import type {
   ConstructName,
   Context,
   Handle,
-  Handlers,
   Options,
   SafeOptions,
 } from 'mdast-util-to-markdown';
@@ -63,7 +62,7 @@ export function toMarkdownCaml(this: any, opts: Partial<camlExtension.CamlOption
       // note: 'case-conversion' <-> caseConversion seems to not be working...
       'attrbox-data': handler as unknown as Handle,
       attrboxData: handler as unknown as Handle,
-    } as Partial<Handlers>,
+    } as Options['handlers'],
   };
 
   function handler(
