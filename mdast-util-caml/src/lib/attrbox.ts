@@ -191,8 +191,9 @@ export function addAttrVal(
       }
       if (lines[i].length > 0) {
         // replace leading spaces with &nbsp; to prevent HTML whitespace collapse
-        const preserved: string = lines[i].replace(/^ +/, (spaces: string) =>
-          Array(spaces.length).fill('\u00a0').join(''),
+        const preserved: string = lines[i].replace(
+          /^ +/,
+          (spaces: string) => Array(spaces.length).fill('\u00a0').join(''),
         );
         hChildren.push({ type: 'text', value: preserved });
       }

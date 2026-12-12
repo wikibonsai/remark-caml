@@ -186,7 +186,8 @@ export function htmlCaml(opts: Partial<CamlOptions> = {}): HtmlExtension {
       }
       this.raw('</div>\n');
     }
-    this.raw('</dl>\n</aside>\n');
+    this.raw('</dl>\n'
+           + '</aside>\n');
   }
 
   // util

@@ -142,11 +142,13 @@ describe('micromark-extension-caml: same-line wikiattr -> wikilink fall-throughs
     htmlExtensions: [htmlCaml(mockOpts)],
   } as any);
 
-  const declineCases: WikiRefTestCase[] = wikiMixedCases.filter((tc) =>
-    tc.descr.includes('fall-through; wikiattr -> wikilink')
-    && !tc.descr.includes('footnote')
-    && tc.caml !== false
-    && !tc.mkdn.includes('\n\n'));
+  const declineCases: WikiRefTestCase[] = wikiMixedCases.filter(
+    (tc) =>
+      tc.descr.includes('fall-through; wikiattr -> wikilink')
+      && !tc.descr.includes('footnote')
+      && tc.caml !== false
+      && !tc.mkdn.includes('\n\n'),
+  );
 
   for (const tc of declineCases) {
     it(`declines (spec): ${tc.descr}`, () => {

@@ -40,7 +40,9 @@ describe('caml + wikirefs (co-registered)', () => {
   }
 
   it('caml owns attrbox-data; wikirefs owns the inline wikilink (coexist, no conflict)', () => {
-    const tree: any = parse(':attrtype::[[fname-a]]\n\n[[fname-b]]\n');
+    const tree: any = parse(':attrtype::[[fname-a]]\n'
+                          + '\n'
+                          + '[[fname-b]]\n');
     const box: any = find(tree, 'attrbox-data');
     assert.ok(box, 'caml attrbox-data node present');
     // caml owns the whole attr line; wikirefs' co-registered mdast extension resolves the

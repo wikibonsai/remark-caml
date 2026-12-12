@@ -69,7 +69,9 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
 
     it('render on; the attrbox replaces the in-place data nodes', () => {
       const processor: Processor = unified().use(remarkParse).use(remarkCaml);
-      const tree: any = processor.runSync(processor.parse('prose\n: key :: value\nmore\n'));
+      const tree: any = processor.runSync(processor.parse('prose\n'
+                                                        + ': key :: value\n'
+                                                        + 'more\n'));
       let found: boolean = false;
       visitNodeType(tree, 'attrbox-data', () => { found = true; });
       assert.strictEqual(found, false);
@@ -79,8 +81,15 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
     it('render off; data nodes stay in place for the markdown round trip', () => {
       const processor: Processor = unified().use(remarkParse)
         .use(remarkCaml, { attrs: { render: false } }).use(remarkStringify);
-      const mkdn: string = String(processor.processSync('prose\n: key :: value\nmore\n'));
-      assert.strictEqual(mkdn, 'prose\n\n:key::value\n\n\nmore\n');
+      const mkdn: string = String(processor.processSync('prose\n'
+                                                      + ': key :: value\n'
+                                                      + 'more\n'));
+      assert.strictEqual(mkdn, 'prose\n'
+                             + '\n'
+                             + ':key::value\n'
+                             + '\n'
+                             + '\n'
+                             + 'more\n');
     });
 
   });

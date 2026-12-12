@@ -123,12 +123,23 @@ describe('attrbox', () => {
     }));
 
     it('a multi-line value shows its resolved text with br elements and kept indents', testAddAttrVal({
-      val: { type: 'string', string: '|\n  a\n    b\n', value: 'a\n  b\n' },
+      val: {
+        type: 'string',
+        string: '|\n'
+              + '  a\n'
+              + '    b\n',
+        value: 'a\n'
+             + '  b\n',
+      },
       expected: {
         type: 'attr-val',
         children: [{
           type: 'string',
-          children: [{ type: 'text', value: 'a\n  b\n' }],
+          children: [{
+            type: 'text',
+            value: 'a\n'
+                 + '  b\n',
+          }],
           data: {
             hName: 'span',
             hProperties: { className: ['attr', 'string'] },
