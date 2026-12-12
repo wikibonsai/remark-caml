@@ -94,3 +94,27 @@ flowchart TB
     style html stroke:#c99a2e,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
 ```
+
+## API
+
+### `syntaxCaml()`
+
+```ts
+syntaxCaml(opts?: Partial<CamlOptions>): Extension
+```
+
+The micromark syntax extension. It tokenizes each caml attr as a document construct and emits `attrBox`, `attrKey` and `attrVal` tokens. Pass it in `extensions`.
+
+- `opts`: takes the same options as `htmlCaml`; the tokenizer reads none of them.
+- returns: the syntax extension.
+
+### `htmlCaml()`
+
+```ts
+htmlCaml(opts?: Partial<CamlOptions>): HtmlExtension
+```
+
+The micromark html extension. It renders each attr in place as its own attrbox: an `<aside class="attrbox">` holding a `<dl>` with a `<dt>` per key and a `<dd>` per value. Pass it in `htmlExtensions`, beside `syntaxCaml()`. With `attrs.render` off, it renders nothing for the attr.
+
+- `opts`: the css names, the render toggle and the wiki value resolvers (see [Options](#options)).
+- returns: the html extension.

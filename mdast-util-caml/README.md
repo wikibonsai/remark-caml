@@ -193,3 +193,39 @@ let opts = {
 ### Options Descriptions
 
 See [`remark-caml` readme](https://github.com/wikibonsai/remark-caml#options-descriptions) for option descriptions.
+
+## API
+
+### `fromMarkdownCaml()`
+
+```ts
+fromMarkdownCaml(opts?: Partial<CamlOptions>): Extension
+```
+
+The fromMarkdown extension. It turns each attr's tokens into one `attrbox-data` node whose `data.items` maps each key to its resolved values. Pass it in `mdastExtensions`, beside micromark's `syntaxCaml()`.
+
+- `opts`: takes the same options as the other extensions; it reads none of them.
+- returns: the fromMarkdown extension.
+
+### `toMarkdownCaml()`
+
+```ts
+toMarkdownCaml(opts?: Partial<CamlOptions>): Options
+```
+
+The toMarkdown extension. It serializes `attrbox-data` nodes back to caml attr lines, formatted by `attrs.toMarkdown`.
+
+- `opts`: `attrs.toMarkdown` sets the format, the list kind and the colon prefix (see [Options](#options)).
+- returns: the toMarkdown extension.
+
+### `initAttrBox()`
+
+```ts
+initAttrBox(tree: Node, opts?: Partial<CamlOptions>): AttrBoxNode | undefined
+```
+
+Merges every `attrbox-data` node in a tree into one `attrbox` node, with the hast hints a renderer needs. The values of a key that repeats across attrs collect under that key.
+
+- `tree`: the mdast tree to read; it is not changed.
+- `opts`: the css names the attrbox's classes use (see [Options](#options)).
+- returns: the attrbox node, or `undefined` when the tree holds no attr.
