@@ -83,7 +83,8 @@ function runToMarkdown(contextMsg: string, tests: TestCaseMdast[]): void {
           children: [paragraph],
         };
         // go
-        // @ts-expect-error: "Argument of type 'Parent<Node<Data>, Data>' is not assignable to parameter of type 'Node'."
+        // @ts-expect-error: "Argument of type 'Parent<Node<Data>, Data>'
+        // is not assignable to parameter of type 'Node'."
         const actlMkdn: string = toMarkdown(root, {
           extensions: [toMarkdownCaml(opts)],
         });

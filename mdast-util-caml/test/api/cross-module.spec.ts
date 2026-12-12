@@ -36,7 +36,8 @@ describe('cross-module', () => {
       if (!toMarkdownPlugin.handlers) { assert.fail(); }
       assert.deepStrictEqual(Object.keys(toMarkdownPlugin.handlers), [
         // see 'startAttrBoxDataNode.type'
-        // note: redundant naming because 'case-conversion' <-> caseConversion seems to not be working...
+        // note: redundant naming because 'case-conversion' <-> caseConversion
+        // seems to not be working...
         'attrbox-data',
         'attrboxData',
       ]);

@@ -44,7 +44,8 @@ export interface OptAttrOverrides {
 export interface OptToMarkdown {
   format:  'none' | 'pad';// | 'pretty';   // whitespace formatting type
   listKind:  'comma' | 'mkdn';
-  prefixed: boolean;                       // colon ':' prefix before linktype text for attr wikilinks
+  // colon ':' prefix before linktype text for attr wikilinks
+  prefixed: boolean;
 }
 
 /** markdown format overrides: any OptToMarkdown field, each optional */
