@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { micromark } from 'micromark';
 
+import * as caml from '@wikibonsai/caml';
 import type { CamlTestCase } from '@wikibonsai/caml-spec';
 import { camlCases } from '@wikibonsai/caml-spec';
 // wiki-value resolvers come from the shared wikirefs-spec fixture data — a caml
@@ -25,20 +26,28 @@ const mockOpts: Partial<CamlOptions> = makeMockOptsForRenderOnly();
 //   - hoist: an attr after a block construct should hoist to the top; renders in place.
 //   - merge: adjacent attrs should form one attrbox; each renders its own.
 //   - key merge: repeated keys should merge into one list; each renders its own.
-function shouldSkip(descr: string): string | null {
-  if (/; (immediate )?after$/.test(descr)) {
+/** reads a row's expected html against the attrs caml's scan finds in its mkdn */
+function shouldSkip(test: CamlTestCase): string | null {
+  const attrs: caml.CamlScanResult[] = caml.scan(test.mkdn);
+  const boxCount: number = test.html.split('<aside class="attrbox">').length - 1;
+  const itemCount: number = test.html.split('class="attr-item"').length - 1;
+  // an expected html with no attrbox gathers no attrs
+  if ((attrs.length === 0) || (boxCount === 0)) {
+    return null;
+  }
+  const firstKeyStart: number = Math.min(...attrs.map(
+    (attr: caml.CamlScanResult): number => attr.key.start,
+  ));
+  const textBefore: string = test.mkdn.slice(0, test.mkdn.lastIndexOf('\n', firstKeyStart) + 1);
+  if (test.html.startsWith('<aside class="attrbox">') && (textBefore.trim() !== '')) {
     return 'OUT OF SCOPE: attrs hoist to the document top at the tree level; '
          + 'the standalone compiler renders each attr in place (remark-caml covers this row)';
   }
-  if (descr.includes('key merge')) {
+  if (itemCount < attrs.length) {
     return 'OUT OF SCOPE: a repeated key merges into one list across the document; '
          + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
   }
-  const isMerge: boolean = descr.includes('adjacent')
-                        || descr.includes('next attr separate')
-                        || descr.includes('pretty; multi')
-                        || descr.includes('before another attr');
-  if (isMerge) {
+  if (boxCount < attrs.length) {
     return 'OUT OF SCOPE: adjacent attrs merge into one attrbox at the tree level; '
          + 'the standalone compiler renders each attr as it streams (remark-caml covers this row)';
   }
@@ -61,7 +70,7 @@ function run(contextMsg: string, tests: CamlTestCase[]): void {
     let i: number = 0;
     for(const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
-      const skipReason = shouldSkip(test.descr);
+      const skipReason: string | null = shouldSkip(test);
       if (skipReason) {
         it.skip(desc + ' (' + skipReason + ')');
         continue;
