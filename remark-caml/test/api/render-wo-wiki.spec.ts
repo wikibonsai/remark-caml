@@ -9,7 +9,20 @@ import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
 import { remarkCaml } from '../../src';
 import { visitNodeType } from '../../../mdast-util-caml/test/util/visit';
-import { run } from '../setup';
+import { buildProcessor, run } from '../setup';
+
+
+interface ListEndParams {
+  mkdn: string;
+  html: string; // one element per line; line breaks drop before the compare
+}
+
+const testListEnd = (params: ListEndParams): (() => void) => (): void => {
+  // go
+  const actlHtml: string = String(buildProcessor({}).processSync(params.mkdn));
+  // assert
+  assert.strictEqual(actlHtml.replace(/\n/g, ''), params.html.replace(/\n/g, ''));
+};
 
 
 // caml ALONE — no wikirefs. Runs camlCases (primitives → attrbox) + camlWikiNoParseCases
@@ -62,6 +75,82 @@ describe('remark-caml: caml alone (no wikirefs)', () => {
       );
       assert.ok(!/href=/.test(html), 'no href even with resolvers');
     });
+
+  });
+
+  describe('a list with a block item; the attrbox ends with the list', () => {
+
+    it('a block item after an inline item, then prose', testListEnd({
+      mkdn: ':tag::\n'
+          + '- a\n'
+          + '- |\n'
+          + '  line one\n'
+          + '\n'
+          + 'some text\n',
+      html: '<aside class="attrbox">\n'
+          +   '<dl>\n'
+          +     '<div class="attr-item">\n'
+          +       '<dt class="key__tag">tag</dt>\n'
+          +       '<dd><span class="attr string">a</span></dd>\n'
+          +       '<dd><span class="attr string">line one<br></span></dd>\n'
+          +     '</div>\n'
+          +   '</dl>\n'
+          + '</aside>\n'
+          + '<p>some text</p>\n',
+    }));
+
+    it('a block-only list, then prose', testListEnd({
+      mkdn: ':tag::\n'
+          + '- |\n'
+          + '  line one\n'
+          + '\n'
+          + 'some text\n',
+      html: '<aside class="attrbox">\n'
+          +   '<dl>\n'
+          +     '<div class="attr-item">\n'
+          +       '<dt class="key__tag">tag</dt>\n'
+          +       '<dd><span class="attr string">line one<br></span></dd>\n'
+          +     '</div>\n'
+          +   '</dl>\n'
+          + '</aside>\n'
+          + '<p>some text</p>\n',
+    }));
+
+    it('prose on the line after the block', testListEnd({
+      mkdn: ':tag::\n'
+          + '- |\n'
+          + '  line one\n'
+          + 'some text\n',
+      html: '<aside class="attrbox">\n'
+          +   '<dl>\n'
+          +     '<div class="attr-item">\n'
+          +       '<dt class="key__tag">tag</dt>\n'
+          +       '<dd><span class="attr string">line one<br></span></dd>\n'
+          +     '</div>\n'
+          +   '</dl>\n'
+          + '</aside>\n'
+          + '<p>some text</p>\n',
+    }));
+
+    it('prose before the attr and after the block', testListEnd({
+      mkdn: 'intro\n'
+          + '\n'
+          + ':tag::\n'
+          + '- |\n'
+          + '  line one\n'
+          + '\n'
+          + 'some text\n',
+      html: '<aside class="attrbox">\n'
+          +   '<dl>\n'
+          +     '<div class="attr-item">\n'
+          +       '<dt class="key__tag">tag</dt>\n'
+          +       '<dd><span class="attr string">line one<br></span></dd>\n'
+          +     '</div>\n'
+          +   '</dl>\n'
+          + '</aside>\n'
+          + '<p>intro</p>\n'
+          + '<p>some text</p>\n',
+    }));
 
   });
 

@@ -49,6 +49,7 @@ const camlValLineEnding: string = 'camlValLineEnding';
 interface CamlContainerState {
   open?: boolean;       // camlAttr enter emitted
   isListMkdn?: boolean; // this attr expects '- item' value lines on subsequent lines
+  _closeFlow?: boolean; // micromark's document closes the current flow after this line
 }
 
 // caml is a micromark container (document) construct: its `continuation` runs BEFORE
@@ -605,6 +606,9 @@ export const syntaxCaml = (function (
 
     function consumeMultiLineDone (code: Code): State | void {
       effects.exit(CamlToken.camlValTxt as any);
+      // the block's lines skip the flow, so its positions fall behind and a later
+      // paragraph reads as a lazy line inside the attr; this line starts a fresh flow
+      state._closeFlow = true;
       return ok(code);
     }
   }

@@ -31,6 +31,11 @@ interface BoundaryParams {
   line?: number;
 }
 
+interface ListEndParams {
+  mkdn: string;
+  line: number; // line the paragraph after the list starts on
+}
+
 /**
  * Helper: run micromark's low-level parse pipeline and return the
  * resolved event list so we can inspect token types and boundaries.
@@ -126,6 +131,23 @@ const testBoundary = (params: BoundaryParams): (() => void) => (): void => {
   }
 };
 
+const testListEnd = (params: ListEndParams): (() => void) => (): void => {
+  // go
+  const events: Event[] = getEvents(params.mkdn);
+  // assert
+  const boxExit: number = events.findIndex(
+    (e: Event): boolean => (e[0] === 'exit') && (e[1].type === 'attrBox'),
+  );
+  const paragraphEnter: number = events.findIndex(
+    (e: Event): boolean => (e[0] === 'enter')
+                        && (e[1].type === 'paragraph')
+                        && (e[1].start.line === params.line),
+  );
+  assert.ok(boxExit > -1, 'should have an attrBox exit');
+  assert.ok(paragraphEnter > -1, `should have a paragraph starting at line ${params.line}`);
+  assert.ok(boxExit < paragraphEnter, 'the attrBox should exit before the paragraph enters');
+};
+
 describe('micromark token assertions', () => {
 
   describe('attrBox enter/exit events', () => {
@@ -209,6 +231,48 @@ describe('micromark token assertions', () => {
       mkdn: 'title::value\n',
       tokenType: 'attrKey',
       column: 1,
+    }));
+
+  });
+
+  describe('attrBox ends with its list', () => {
+
+    it('a block item after an inline item; the attrBox exits before the prose', testListEnd({
+      mkdn: ':tag::\n'
+          + '- a\n'
+          + '- |\n'
+          + '  line one\n'
+          + '\n'
+          + 'some text\n',
+      line: 6,
+    }));
+
+    it('a block-only list; the attrBox exits before the prose', testListEnd({
+      mkdn: ':tag::\n'
+          + '- |\n'
+          + '  line one\n'
+          + '\n'
+          + 'some text\n',
+      line: 5,
+    }));
+
+    it('prose on the line after the block; the attrBox exits before it', testListEnd({
+      mkdn: ':tag::\n'
+          + '- |\n'
+          + '  line one\n'
+          + 'some text\n',
+      line: 4,
+    }));
+
+    it('prose before and after; the attrBox exits before the later prose', testListEnd({
+      mkdn: 'intro\n'
+          + '\n'
+          + ':tag::\n'
+          + '- |\n'
+          + '  line one\n'
+          + '\n'
+          + 'some text\n',
+      line: 7,
     }));
 
   });
