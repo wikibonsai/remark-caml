@@ -32,8 +32,8 @@
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e"
   },
   "dependencies": {
-    "@wikibonsai/mdast-util-caml": "portal:../mdast-util-caml",
-    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml"
+    "@wikibonsai/mdast-util-caml": "^0.0.17-md",
+    "@wikibonsai/micromark-extension-caml": "^0.0.12-mm"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",

@@ -1323,7 +1323,7 @@ __metadata:
     "@wikibonsai/caml": "npm:^0.0.12"
     "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract"
     "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs"
-    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml"
+    "@wikibonsai/micromark-extension-caml": "npm:^0.0.12-mm"
     "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs"
     "@wikibonsai/soil-kit": "portal:../../../base/soil-kit/ts"
     "@wikibonsai/twine-utils": "npm:^0.0.0"
