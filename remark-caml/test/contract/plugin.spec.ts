@@ -19,6 +19,12 @@ interface HtmlCase {
   html: string;
 }
 
+interface MkdnCase {
+  mkdn: string;
+  opts: camlExtension.CamlOptions;
+  out: string;
+}
+
 const testHtml = (cse: HtmlCase): (() => void) => (): void => {
   const processor: Processor = unified().use(remarkParse)
                                         .use(remarkCaml, cse.opts)
@@ -26,12 +32,6 @@ const testHtml = (cse: HtmlCase): (() => void) => (): void => {
                                         .use(rehypeStringify);
   assert.strictEqual(String(processor.processSync(cse.mkdn)), cse.html);
 };
-
-interface MkdnCase {
-  mkdn: string;
-  opts: camlExtension.CamlOptions;
-  out: string;
-}
 
 const testMkdn = (cse: MkdnCase): (() => void) => (): void => {
   const processor: Processor = unified().use(remarkParse)

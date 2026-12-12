@@ -19,6 +19,26 @@ interface BuilderOpts {
   cssNames: camlExtension.OptCssNames;
 }
 
+interface KeyParams {
+  key: string | undefined;
+  expected: unknown;
+}
+
+interface ValParams {
+  val: camlExtension.AttrDataPrimitive;
+  expected: unknown;
+}
+
+interface WikiParams {
+  filename: string;
+  expected: unknown;
+}
+
+interface BuildParams {
+  attrData: camlExtension.AttrData;
+  expected: AttrBoxNode;
+}
+
 const fullOpts: BuilderOpts = {
   attrs: { render: true },
   cssNames: {
@@ -41,21 +61,11 @@ function emptyGroup(): AttrGroupNode {
   };
 }
 
-interface KeyParams {
-  key: string | undefined;
-  expected: unknown;
-}
-
 const testAddAttrKey = (params: KeyParams): (() => void) => (): void => {
   const group: AttrGroupNode = emptyGroup();
   addAttrKey(group, params.key, fullOpts);
   assert.deepStrictEqual(group.children, [params.expected]);
 };
-
-interface ValParams {
-  val: camlExtension.AttrDataPrimitive;
-  expected: unknown;
-}
 
 const testAddAttrVal = (params: ValParams): (() => void) => (): void => {
   const group: AttrGroupNode = emptyGroup();
@@ -63,21 +73,11 @@ const testAddAttrVal = (params: ValParams): (() => void) => (): void => {
   assert.deepStrictEqual(group.children, [params.expected]);
 };
 
-interface WikiParams {
-  filename: string;
-  expected: unknown;
-}
-
 const testAddWikiAttrString = (params: WikiParams): (() => void) => (): void => {
   const group: AttrGroupNode = emptyGroup();
   addWikiAttrString(group, 'k', params.filename, fullOpts);
   assert.deepStrictEqual(group.children, [params.expected]);
 };
-
-interface BuildParams {
-  attrData: camlExtension.AttrData;
-  expected: AttrBoxNode;
-}
 
 const testBuildAttrBox = (params: BuildParams): (() => void) => (): void => {
   assert.deepStrictEqual(buildAttrBox(params.attrData, fullOpts), params.expected);

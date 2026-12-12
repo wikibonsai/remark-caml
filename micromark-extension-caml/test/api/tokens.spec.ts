@@ -8,6 +8,29 @@ import type { Event } from 'micromark-util-types';
 import { syntaxCaml } from '../../src';
 
 
+interface EnterExitParams {
+  mkdn: string;
+  count: number; // attrBox enter count == exit count
+}
+
+interface KeyTextParams {
+  mkdn: string;
+  key: string; // text of the attrKey exit token
+}
+
+interface ValTextParams {
+  mkdn: string;
+  vals: string[]; // text of each attrVal exit token, in order
+  trim?: boolean; // comma list items carry their leading space in the token
+}
+
+interface BoundaryParams {
+  mkdn: string;
+  tokenType: string; // enter event to inspect
+  column: number;
+  line?: number;
+}
+
 /**
  * Helper: run micromark's low-level parse pipeline and return the
  * resolved event list so we can inspect token types and boundaries.
@@ -56,11 +79,6 @@ function tokenText(mkdn: string, event: Event): string {
 
 // runners
 
-interface EnterExitParams {
-  mkdn: string;
-  count: number; // attrBox enter count == exit count
-}
-
 const testEnterExit = (params: EnterExitParams): (() => void) => (): void => {
   const attrBoxEvents: Event[] = filterEvents(getEvents(params.mkdn), 'attrBox');
   const enters: Event[] = attrBoxEvents.filter((e) => e[0] === 'enter');
@@ -68,11 +86,6 @@ const testEnterExit = (params: EnterExitParams): (() => void) => (): void => {
   assert.strictEqual(enters.length, params.count, `should have ${params.count} attrBox enter(s)`);
   assert.strictEqual(exits.length, params.count, `should have ${params.count} attrBox exit(s)`);
 };
-
-interface KeyTextParams {
-  mkdn: string;
-  key: string; // text of the attrKey exit token
-}
 
 const testKeyText = (params: KeyTextParams): (() => void) => (): void => {
   const keyEvents: Event[] = filterEvents(getEvents(params.mkdn), 'attrKey');
@@ -82,12 +95,6 @@ const testKeyText = (params: KeyTextParams): (() => void) => (): void => {
   assert.ok(keyExit, 'should have an attrKey exit event');
   assert.strictEqual(tokenText(params.mkdn, keyExit!), params.key);
 };
-
-interface ValTextParams {
-  mkdn: string;
-  vals: string[]; // text of each attrVal exit token, in order
-  trim?: boolean; // comma list items carry their leading space in the token
-}
 
 const testValText = (params: ValTextParams): (() => void) => (): void => {
   const valEvents: Event[] = filterEvents(getEvents(params.mkdn), 'attrVal');
@@ -100,13 +107,6 @@ const testValText = (params: ValTextParams): (() => void) => (): void => {
   const texts: string[] = valExits.map((e) => tokenText(params.mkdn, e));
   assert.deepStrictEqual(params.trim ? texts.map((t) => t.trim()) : texts, params.vals);
 };
-
-interface BoundaryParams {
-  mkdn: string;
-  tokenType: string; // enter event to inspect
-  column: number;
-  line?: number;
-}
 
 const testBoundary = (params: BoundaryParams): (() => void) => (): void => {
   const events: Event[] = filterEvents(getEvents(params.mkdn), params.tokenType);

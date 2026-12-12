@@ -17,6 +17,18 @@ interface FromCase {
   tree: unknown;
 }
 
+interface ToCase {
+  items: camlExtension.AttrData;
+  opts?: camlExtension.CamlOptions;
+  mkdn: string;
+}
+
+interface AttrBoxCase {
+  mkdn: string;
+  opts?: camlExtension.CamlOptions;
+  attrbox: AttrBoxNode | undefined;
+}
+
 const testFromMarkdown = (cse: FromCase): (() => void) => (): void => {
   const tree: unknown = fromMarkdown(cse.mkdn, {
     extensions: [camlExtension.syntaxCaml()],
@@ -24,12 +36,6 @@ const testFromMarkdown = (cse: FromCase): (() => void) => (): void => {
   });
   assert.deepStrictEqual(tree, cse.tree);
 };
-
-interface ToCase {
-  items: camlExtension.AttrData;
-  opts?: camlExtension.CamlOptions;
-  mkdn: string;
-}
 
 const testToMarkdown = (cse: ToCase): (() => void) => (): void => {
   const root: Uni.Parent = {
@@ -43,12 +49,6 @@ const testToMarkdown = (cse: ToCase): (() => void) => (): void => {
   const mkdn: string = toMarkdown(root, { extensions: [toMarkdownCaml(cse.opts)] });
   assert.strictEqual(mkdn, cse.mkdn);
 };
-
-interface AttrBoxCase {
-  mkdn: string;
-  opts?: camlExtension.CamlOptions;
-  attrbox: AttrBoxNode | undefined;
-}
 
 const testInitAttrBox = (cse: AttrBoxCase): (() => void) => (): void => {
   const tree: Uni.Node = fromMarkdown(cse.mkdn, {

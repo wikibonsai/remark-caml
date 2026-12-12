@@ -9,14 +9,14 @@ interface BulletParams {
   bullet: boolean;
 }
 
-const testBullet = (params: BulletParams): (() => void) => (): void => {
-  assert.strictEqual(markdownBullet(params.code), params.bullet);
-};
-
 interface KeyCharParams {
   char: string;
   usable: boolean;
 }
+
+const testBullet = (params: BulletParams): (() => void) => (): void => {
+  assert.strictEqual(markdownBullet(params.code), params.bullet);
+};
 
 const testKeyChar = (params: KeyCharParams): (() => void) => (): void => {
   const codes: number[] = Object.values(keyUsableCharCodes);
