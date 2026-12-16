@@ -12,6 +12,7 @@
     "url": "https://github.com/wikibonsai/remark-caml.git",
     "directory": "remark-caml"
   },
+  "type": "module",
   "files": [
     "dist/**/*"
   ],
@@ -30,6 +31,21 @@
     "doc": "doc",
     "test": "yarn clean && yarn build && nyc mocha",
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e"
+  },
+  "packageManager": "yarn@4.18.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "resolutions": {
+    "@wikibonsai/caml": "portal:../../../base/caml",
+    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
+    "@wikibonsai/mdast-util-caml": "portal:../mdast-util-caml",
+    "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs",
+    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml",
+    "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs",
+    "@wikibonsai/remark-wikirefs": "portal:../../remark-wikirefs/remark-wikirefs",
+    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
+    "@wikibonsai/wikirefs": "portal:../../../base/wikirefs"
   },
   "dependencies": {
     "@wikibonsai/mdast-util-caml": "^0.0.17-md",
@@ -51,17 +67,6 @@
     "remark-rehype": "^10.1.0",
     "remark-stringify": "^9.0.1",
     "unified": "^10.1.2"
-  },
-  "resolutions": {
-    "@wikibonsai/caml": "portal:../../../base/caml",
-    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
-    "@wikibonsai/mdast-util-caml": "portal:../mdast-util-caml",
-    "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs",
-    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml",
-    "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs",
-    "@wikibonsai/remark-wikirefs": "portal:../../remark-wikirefs/remark-wikirefs",
-    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
-    "@wikibonsai/wikirefs": "portal:../../../base/wikirefs"
   },
   "keywords": [
     "attribute",
@@ -85,10 +90,5 @@
     "wikirefs",
     "caml",
     "yaml"
-  ],
-  "type": "module",
-  "packageManager": "yarn@4.18.1",
-  "engines": {
-    "node": ">=22"
-  }
+  ]
 }

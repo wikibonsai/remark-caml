@@ -12,6 +12,7 @@
     "url": "https://github.com/wikibonsai/remark-caml.git",
     "directory": "mdast-util-caml"
   },
+  "type": "module",
   "files": [
     "dist/**/*"
   ],
@@ -30,6 +31,19 @@
     "doc": "doc",
     "test": "yarn clean && yarn build && nyc mocha",
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e"
+  },
+  "packageManager": "yarn@4.18.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "resolutions": {
+    "@wikibonsai/caml": "portal:../../../base/caml",
+    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
+    "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs",
+    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml",
+    "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs",
+    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
+    "@wikibonsai/wikirefs": "portal:../../../base/wikirefs"
   },
   "dependencies": {
     "@wikibonsai/caml": "^0.0.12",
@@ -52,15 +66,6 @@
     "@wikibonsai/wikirefs-spec": "portal:../../../base/wikirefs/spec",
     "babel-plugin-istanbul": "^6.1.1",
     "unist": "0.0.1"
-  },
-  "resolutions": {
-    "@wikibonsai/caml": "portal:../../../base/caml",
-    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract",
-    "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs",
-    "@wikibonsai/micromark-extension-caml": "portal:../micromark-extension-caml",
-    "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs",
-    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
-    "@wikibonsai/wikirefs": "portal:../../../base/wikirefs"
   },
   "keywords": [
     "attr",
@@ -88,10 +93,5 @@
     "wikiref",
     "wikirefs",
     "yaml"
-  ],
-  "type": "module",
-  "packageManager": "yarn@4.18.1",
-  "engines": {
-    "node": ">=22"
-  }
+  ]
 }

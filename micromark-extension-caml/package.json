@@ -12,6 +12,7 @@
     "url": "https://github.com/wikibonsai/remark-caml.git",
     "directory": "micromark-extension-caml"
   },
+  "type": "module",
   "files": [
     "dist/**/*"
   ],
@@ -31,6 +32,15 @@
     "test": "yarn clean && yarn build && nyc mocha",
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e"
   },
+  "packageManager": "yarn@4.18.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "resolutions": {
+    "@wikibonsai/caml": "portal:../../../base/caml",
+    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
+    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract"
+  },
   "dependencies": {
     "@wikibonsai/caml": "^0.0.12",
     "@wikibonsai/twine-utils": "^0.0.0",
@@ -49,11 +59,6 @@
     "@wikibonsai/wikirefs-spec": "portal:../../../base/wikirefs/spec",
     "babel-plugin-istanbul": "^6.1.1",
     "micromark": "^3.1.0"
-  },
-  "resolutions": {
-    "@wikibonsai/caml": "portal:../../../base/caml",
-    "@wikibonsai/twine-utils": "portal:../../../base/twine-utils",
-    "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract"
   },
   "keywords": [
     "attr",
@@ -80,10 +85,5 @@
     "wikiref",
     "wikirefs",
     "yaml"
-  ],
-  "type": "module",
-  "packageManager": "yarn@4.18.1",
-  "engines": {
-    "node": ">=22"
-  }
+  ]
 }
