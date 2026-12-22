@@ -113,7 +113,7 @@ For syntax specifications, see the [caml spec](https://github.com/wikibonsai/cam
 
 ## System
 
-The plugin registers the syntax extension from [micromark-extension-caml](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) and the from-markdown and to-markdown extensions from [mdast-util-caml](https://github.com/wikibonsai/remark-caml/tree/master/mdast-util-caml) on the processor, then its transformer merges every `attrbox-data` node into one `attrbox` at the top of the tree and drops the in-place data nodes. It also sets an `attrBox` flag on the processor data so a co-registered [remark-wikirefs](https://github.com/wikibonsai/remark-wikirefs) leaves attr block parsing to this plugin.
+The plugin registers the syntax extension from [micromark-extension-caml](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) and the from-markdown and to-markdown extensions from [mdast-util-caml](https://github.com/wikibonsai/remark-caml/tree/master/mdast-util-caml) on the processor, then its transformer merges every `attrbox-data` node into one `attrbox` at the top of the tree and drops the in-place data nodes. The syntax extension reads raw html as text: it disables micromark's `htmlFlow` and `htmlText` constructs, so a tag renders as escaped text and an attr beside it still parses. It also sets an `attrBox` flag on the processor data so a co-registered [remark-wikirefs](https://github.com/wikibonsai/remark-wikirefs) leaves attr block parsing to this plugin.
 
 ```mermaid
 %% wb:diagram system

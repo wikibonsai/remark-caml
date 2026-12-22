@@ -37,6 +37,18 @@ describe('remark-caml: caml + wikirefs', () => {
     assert.ok(html.includes('title a'), 'resolved link text');
   });
 
+  // raw html is text in both syntax extensions: a tag line above the attr escapes, the attr
+  // still parses, and the hand-off still resolves its wiki value
+  it('hand-off: a tag line above the attr reads as text and the wiki value still resolves', () => {
+    const processor: Processor = buildProcessor({}, wikirefsPlugin.remarkWikiRefs);
+    const mkdn: string = '<tag>\n'
+                       +   ': k :: [[fname-a]]\n';
+    const html: string = String(processor.processSync(mkdn));
+    assert.ok(html.includes('<p>&#x3C;tag></p>'), 'the tag renders as escaped text');
+    assert.ok(html.includes('<dt class="key__k">'), 'caml still claims the attr');
+    assert.ok(html.includes('<a class="attr wiki"'), 'wiki value resolved by wikirefs');
+  });
+
   describe('render; mkdn -> html (caml + wikirefs)', () => {
 
     run(

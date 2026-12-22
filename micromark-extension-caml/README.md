@@ -70,7 +70,7 @@ See [`remark-caml` readme](https://github.com/wikibonsai/remark-caml#options-des
 
 ## System
 
-The syntax extension tokenizes each caml attr as a document construct and names the tokens the html extension listens for; the html extension collects each attr's keys and values on the compile data and renders them as an attrbox in place. Attr markers, key and value character rules, and value resolution come from [caml](https://github.com/wikibonsai/caml); key slugs and html escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
+The syntax extension tokenizes each caml attr as a document construct and names the tokens the html extension listens for; the html extension collects each attr's keys and values on the compile data and renders them as an attrbox in place. The syntax extension also disables micromark's own `htmlFlow` and `htmlText` constructs, so raw html reads as text and an attr beside a tag still parses. Attr markers, key and value character rules, and value resolution come from [caml](https://github.com/wikibonsai/caml); key slugs and html escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
 
 ```mermaid
 %% wb:diagram system

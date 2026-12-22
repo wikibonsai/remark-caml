@@ -89,7 +89,9 @@ export const syntaxCaml = (function (
     }
   }
   // assemble extension
-  return { document };
+  // raw html is text: `disable.null` names constructs micromark skips, so a tag opens no
+  // html block (htmlFlow) or inline html (htmlText) and the attr beside it parses
+  return { document, disable: { null: ['htmlFlow', 'htmlText'] } };
 
   // construct functions
 
