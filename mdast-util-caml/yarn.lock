@@ -1303,7 +1303,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@wikibonsai/caml@portal:../../../base/caml::locator=%40wikibonsai%2Fmdast-util-caml%40workspace%3A."
   dependencies:
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
   languageName: node
   linkType: soft
 
@@ -1320,13 +1320,13 @@ __metadata:
     "@babel/core": "npm:^7.26.0"
     "@babel/preset-typescript": "npm:^7.26.0"
     "@types/unist": "npm:^2.0.6"
-    "@wikibonsai/caml": "npm:^0.0.12"
+    "@wikibonsai/caml": "npm:^0.1.0"
     "@wikibonsai/kernel-contract": "portal:../../../base/kernel-contract"
     "@wikibonsai/mdast-util-wikirefs": "portal:../../remark-wikirefs/mdast-util-wikirefs"
-    "@wikibonsai/micromark-extension-caml": "npm:^0.0.12-mm"
+    "@wikibonsai/micromark-extension-caml": "npm:^0.1.0"
     "@wikibonsai/micromark-extension-wikirefs": "portal:../../remark-wikirefs/micromark-extension-wikirefs"
     "@wikibonsai/soil-kit": "portal:../../../base/soil-kit/ts"
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
     "@wikibonsai/wikirefs-spec": "portal:../../../base/wikirefs/spec"
     babel-plugin-istanbul: "npm:^6.1.1"
     defu: "npm:^6.1.7"
@@ -1357,8 +1357,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@wikibonsai/micromark-extension-caml@portal:../micromark-extension-caml::locator=%40wikibonsai%2Fmdast-util-caml%40workspace%3A."
   dependencies:
-    "@wikibonsai/caml": "npm:^0.0.12"
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/caml": "npm:^0.1.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
     micromark-factory-space: "npm:^1.0.0"
     micromark-util-character: "npm:^1.1.0"
     micromark-util-symbol: "npm:^1.1.0"
@@ -1414,6 +1414,7 @@ __metadata:
     doc: ./scripts/custom/doc.mjs
     eslint: ./scripts/bin/eslint.mjs
     feat: ./scripts/custom/feat.mjs
+    manifest-order: ./scripts/custom/manifest-order.mjs
     mocha: ./scripts/bin/mocha.mjs
     nyc: ./scripts/bin/nyc.mjs
     readme: ./scripts/custom/readme.mjs
@@ -1438,7 +1439,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@wikibonsai/wikirefs-spec@portal:../../../base/wikirefs/spec::locator=%40wikibonsai%2Fmdast-util-caml%40workspace%3A."
   dependencies:
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
   languageName: node
   linkType: soft
 
@@ -1446,8 +1447,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@wikibonsai/wikirefs@portal:../../../base/wikirefs::locator=%40wikibonsai%2Fmdast-util-caml%40workspace%3A."
   dependencies:
-    "@wikibonsai/kernel-contract": "npm:^0.0.1"
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/kernel-contract": "npm:^0.1.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
   languageName: node
   linkType: soft
 
