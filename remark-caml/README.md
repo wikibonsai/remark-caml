@@ -2,7 +2,7 @@
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
-[![NPM package](https://img.shields.io/npm/v/remark-caml)](https://npmjs.org/package/remark-caml)
+[![NPM package](https://img.shields.io/npm/v/@wikibonsai/remark-caml)](https://npmjs.org/package/@wikibonsai/remark-caml)
 
 Plugin for [`remark`](https://github.com/remarkjs/remark) to support [CAML](https://github.com/wikibonsai/caml) attributes.  Relies on [`micromark-extension-caml`](https://github.com/wikibonsai/remark-caml/tree/master/micromark-extension-caml) for tokenization and [`mdast-util-caml`](https://github.com/wikibonsai/remark-caml/tree/master/mdast-util-caml) for converting markdown to/from abstract syntax trees.
 
@@ -12,7 +12,7 @@ Note that this extension only parses the input -- it is up to you to track and s
 
 ## Install
 
-This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`remark-caml`](https://www.npmjs.com/package/remark-caml) on `npm`.
+This package is [ESM only](https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c). Install [`remark-caml`](https://www.npmjs.com/package/@wikibonsai/remark-caml) on `npm`.
 
 ```
 $ npm install @wikibonsai/remark-caml

@@ -5,9 +5,9 @@
 
 Following [convention](https://github.com/micromark/micromark/discussions/56), this repository contains **three separate `npm` packages** that add [CAML](https://github.com/wikibonsai/caml) attribute syntax to the `remark` Markdown parser.
 
-* [`micromark-extension-caml`](https://www.npmjs.com/package/micromark-extension-caml) defines a new [syntax extension](https://github.com/micromark/micromark#syntaxextension) for `micromark`, which is responsible for converting markdown syntax to a token stream
-* [`mdast-util-caml`](https://www.npmjs.com/package/mdast-util-caml) describes how to convert tokens output by `micromark-extension-caml` into an `mdast` syntax tree, and how to serialize that tree back to markdown.
-* [`remark-caml`](https://www.npmjs.com/package/remark-caml) encapsulates the above functionality into a `remark` plugin.
+* [`micromark-extension-caml`](https://www.npmjs.com/package/@wikibonsai/micromark-extension-caml) defines a new [syntax extension](https://github.com/micromark/micromark#syntaxextension) for `micromark`, which is responsible for converting markdown syntax to a token stream
+* [`mdast-util-caml`](https://www.npmjs.com/package/@wikibonsai/mdast-util-caml) describes how to convert tokens output by `micromark-extension-caml` into an `mdast` syntax tree, and how to serialize that tree back to markdown.
+* [`remark-caml`](https://www.npmjs.com/package/@wikibonsai/remark-caml) encapsulates the above functionality into a `remark` plugin.
 
 For more information, see the individual folders for each package.
 
